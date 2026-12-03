@@ -12,11 +12,11 @@ function mountReveal() {
     if (!e.isIntersecting) return;
     e.target.classList.add('in');
     REVEAL_IO.unobserve(e.target);
-  }), { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+  }), { rootMargin: '0px 0px 6% 0px', threshold: 0 });
   $$(REVEAL_TARGETS, $('#main')).forEach(el => {
     // Stagger cards that sit side by side so they rise one after another.
     const i = [...el.parentElement.children].filter(x => x.matches(REVEAL_TARGETS)).indexOf(el);
-    el.style.transitionDelay = `${Math.min(Math.max(i, 0), 5) * 80}ms`;
+    el.style.transitionDelay = `${Math.min(Math.max(i, 0), 5) * 50}ms`;
     el.classList.add('reveal');
     REVEAL_IO.observe(el);
   });
@@ -31,7 +31,6 @@ addRoute('', {
     <section class="hero wrap" aria-labelledby="hero-h">
       <span class="shape sun" aria-hidden="true"></span><span class="shape arc" aria-hidden="true"></span><span class="shape dot" aria-hidden="true"></span>
       <div class="bubble-img l" aria-hidden="true"><img src="assets/muni.svg" alt=""></div>
-      <div class="bubble-img r" aria-hidden="true"><img src="assets/wordmark.svg" alt="" style="width:80%"></div>
       <p class="eyebrow">The AI-ready classroom</p>
       <h1 id="hero-h">Grade the <span class="hl">thinking</span>,<br>not a guess</h1>
       <p class="lede">See how every piece of work was made. No AI detectors, no false accusations.</p>
@@ -156,7 +155,7 @@ addRoute('', {
       <footer class="sitefoot">
         <div><span class="brand"><img src="assets/wordmark.svg" alt="Muna"></span><p>Think First, Learn for Real.<br>Prototype: your data stays in this browser.</p></div>
         <nav class="footlinks" aria-label="Footer">
-          <a href="#/start/teacher">Teacher sign in</a><a href="#/start/student">Join a class</a><button class="linkbtn" data-act="loadSample">Sample class</button><a href="#/settings">Data &amp; export</a>
+          <a href="#/start/teacher">Teacher sign in</a><a href="#/start/student">Join a class</a><button class="linkbtn" data-act="loadSample">Sample class</button><a href="#/settings">Settings</a>
         </nav>
       </footer>
     </div>`;
