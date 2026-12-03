@@ -17,10 +17,10 @@ addRoute('student/login', {
     ${muni('Hi! Enter your class code. Isip muna!')}
     <h1>Join your class</h1>
     <form class="card" data-form="studentJoin" novalidate>
-      <label class="field">Class code<input type="text" name="code" class="code" maxlength="9" autocomplete="off" autocapitalize="characters" placeholder="MUN-XXXX" required></label>
-      <label class="field">Full name<input type="text" name="name" maxlength="60" autocomplete="name" required placeholder="Bea Dela Cruz"></label>
+      <label class="field">Class code<span class="hint">Your teacher gives you this. It looks like <span class="nowrap">MUN-AB12</span>.</span><input type="text" name="code" class="code" maxlength="9" autocomplete="off" autocapitalize="characters" placeholder="MUN-XXXX" required></label>
+      <label class="field">Your full name<span class="hint">First and last name, so your teacher knows it is you.</span><input type="text" name="name" maxlength="60" autocomplete="name" required placeholder="Bea Dela Cruz"></label>
       <div id="joinErr" role="alert"></div>
-      <button class="btn coral lg block">Join</button>
+      <button class="btn coral lg block">Join my class ${ic('arrow-right')}</button>
     </form>
     ${here.length ? `<h2 style="margin-top:28px">Already joined on this device?</h2>
       <ul class="list">${here.map(s => `<li><button class="item" data-act="continueStudent" data-v="${s.id}"><span class="avatar" aria-hidden="true">${esc(initials(s.name))}</span><span class="grow"><b>${esc(s.name)}</b></span><span class="go" aria-hidden="true">›</span></button></li>`).join('')}</ul>` : `

@@ -42,7 +42,7 @@ const muni = (msg, img = 'assets/muni.svg') => `<div class="muni"><img src="${im
 
 /* ---------- toast ---------- */
 let toastTimer;
-function toast(msg, ms = 2600) {
+function toast(msg, ms = 4500) { // long enough for slower readers
   const el = $('#toast');
   clearTimeout(toastTimer);
   el.innerHTML = msg ? `<div>${esc(msg)}</div>` : '';

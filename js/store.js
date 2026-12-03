@@ -62,7 +62,7 @@ function loadDB() {
 }
 function saveDB() {
   try { localStorage.setItem(STORE_KEY, JSON.stringify(DB)); return true; }
-  catch (e) { console.error(e); toast('Could not save. Browser storage may be full or blocked. Export your data to keep it.', 5000); return false; }
+  catch (e) { console.error(e); toast('Could not save. Browser storage may be full or blocked. Export your data to keep it.', 8000); return false; }
 }
 const touch = rec => { rec.updatedAt = Date.now(); return rec; };
 

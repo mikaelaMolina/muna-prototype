@@ -105,7 +105,7 @@ addRoute('teacher', {
     ${DB.classes.length ? `<div class="bigstats">
       <a class="bigstat ${pending.length ? 'hot' : 'calm'}" href="#/teacher/inbox" style="text-decoration:none"><b>${pending.length}</b><span>to review</span></a>
       <div class="bigstat" style="background:var(--skybg)"><b>${students}</b><span>students</span></div>
-      <div class="bigstat" style="background:var(--cream)"><b>${avg ? fmtDur(avg) : '–'}</b><span>avg. review</span></div>
+      <div class="bigstat" style="background:var(--cream)"><b>${avg ? fmtDur(avg) : '–'}</b><span>average review time</span></div>
     </div>` : ''}
     ${pending.length ? `<section aria-labelledby="h-rev" style="margin-bottom:28px"><div class="row between"><h2 id="h-rev">Up next</h2>${pending.length > 3 ? '<a class="linkbtn" href="#/teacher/inbox">See all</a>' : ''}</div>
       <ul class="list">${pending.slice(0, 3).map(reviewItem).join('')}</ul></section>` : ''}
@@ -186,8 +186,8 @@ function classAssignments(c) {
   return asg.length ? `<ul class="list">${asg.map(a => {
       const subs = subsForAssignment(a.id), done = subs.filter(s => s.status !== 'draft').length, todo = subs.filter(s => NEEDS_TEACHER.includes(s.status)).length;
       return `<li><a class="item" href="#/teacher/assign/${a.id}">${badge(RULES[a.rule].icon, RULES[a.rule].tone, 'num')}
-        <span class="grow"><b>${esc(a.title)}</b><span class="meta">Due ${esc(fmtDue(a.due))} · ${esc(a.points)} pts</span></span>
-        ${todo ? `<span class="chip y">${todo} to review</span>` : ''}<span class="chip n" title="Turned in">${done}/${n} in</span><span class="go" aria-hidden="true">›</span></a></li>`;
+        <span class="grow"><b>${esc(a.title)}</b><span class="meta">Due ${esc(fmtDue(a.due))} · ${esc(a.points)} points</span></span>
+        ${todo ? `<span class="chip y">${todo} to review</span>` : ''}<span class="chip n">${done} of ${n} turned in</span><span class="go" aria-hidden="true">›</span></a></li>`;
     }).join('')}</ul>`
     : `<div class="empty">${badge('file-text', 'coral', 'big')}No assignments yet.<br><a class="btn coral sm" style="margin-top:12px" href="#/teacher/assign/new/${c.id}">Create one</a></div>`;
 }
@@ -448,7 +448,7 @@ addRoute('teacher/assign/:aid', {
     <div class="pagehead"><div><p class="eyebrow">${esc(c.name)}</p><h1>${esc(a.title)}</h1></div>
       <a class="btn ghost sm" href="#/teacher/assign/${a.id}/edit">Edit</a></div>
     <div class="chips"><span class="chip">${ic(RULES[a.rule].icon)} ${RULES[a.rule].label}</span><span class="chip y">Due ${esc(fmtDue(a.due))}</span>
-      <span class="chip s">${esc(a.points)} pts · ${esc(comp ? comp.name : '–')}</span>${a.setupMs ? `<span class="chip n">${ic('timer')} set up in ${fmtDur(a.setupMs)}</span>` : ''}</div>
+      <span class="chip s">${esc(a.points)} points · ${esc(comp ? comp.name : '–')}</span>${a.setupMs ? `<span class="chip n">${ic('timer')} set up in ${fmtDur(a.setupMs)}</span>` : ''}</div>
     <div class="bigstats">
       <div class="bigstat ${counts.submitted + counts.answered + counts.replied ? 'hot' : 'calm'}"><b>${counts.submitted + counts.answered + counts.replied}</b><span>to review</span></div>
       <div class="bigstat" style="background:var(--okbg)"><b>${counts.accepted}</b><span>accepted</span></div>

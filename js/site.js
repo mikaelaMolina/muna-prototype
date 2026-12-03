@@ -215,7 +215,14 @@ addRoute('settings', {
     const stu = DB.session.role === 'student' ? currentStudent() : null;
     const kb = Math.ceil(new Blob([localStorage.getItem(STORE_KEY) || '']).size / 1024);
     return `
-    <div class="pagehead"><div><h1>Data</h1><p class="sub">Saved in this browser only · ${kb} KB</p></div></div>
+    <div class="pagehead"><div><h1>Settings</h1><p class="sub">Make Muna easier to read, and keep your work safe.</p></div></div>
+    <section class="card">
+      <h2>Text size and colors</h2>
+      <p class="small muted">Pick what is easiest on your eyes. You can also change this any time with the <b>Display</b> button at the top.</p>
+      <div class="dp-controls dp-page">${displayControls()}</div>
+    </section>
+    <h2 style="margin-top:28px">Your saved work</h2>
+    <p class="small muted">Everything is saved in this browser only (${kb} KB).</p>
     <div class="bigstats">
       <div class="bigstat" style="background:var(--blush)"><b>${DB.classes.length}</b><span>classes</span></div>
       <div class="bigstat" style="background:var(--skybg)"><b>${DB.students.length}</b><span>students</span></div>
@@ -223,7 +230,7 @@ addRoute('settings', {
     </div>
     <section class="card">
       <h2>Move to another device</h2>
-      <p class="small muted">${stu ? 'Export your work and send the file to your teacher.' : 'Export a file, then import it on the other device.'}</p>
+      <p class="small muted">${stu ? 'Save your work as a file, then send the file to your teacher.' : 'Save a file here, then open it on the other device with “Import file”.'}</p>
       <div class="btnrow">
         ${stu ? `<button class="btn coral" data-act="exportMine">Export my work</button>` : `<button class="btn coral" data-act="exportAll">Export all</button>`}
         <button class="btn ghost" data-act="importFile">Import file</button>
