@@ -163,7 +163,7 @@ function gmBest(g, sc, play) {
     <p class="eyebrow">Your verdict: ${esc(v.label)}</p>
     <h1 class="lsn-q">Which card is your strongest proof?</h1>
     <div class="bgrid" role="radiogroup" aria-label="Strongest evidence">${seen.map((c, i) =>
-      radioTile(c.id, i, GM.pick === c.id, `${kindIcon(c.kind)}<span class="grow"><b>${esc(c.title)}</b><small>${esc(c.type)} · ${esc(c.step)}</small></span>`, 'bt')).join('')}</div>
+      radioTile(c.id, i, GM.pick === c.id, `${kindIcon(c.kind)}<span class="grow"><b>${esc(c.title)}</b><small>${esc(c.type)}</small></span>`, 'bt')).join('')}</div>
     ${gmNotes(g, sc, play)}`;
   return lsn(sc, play, sc.cards.length + 2, body, { html: `<a class="dbtn ghost" href="#/${gmPath(g, 'verdict')}">Back</a>
     <button class="dbtn" id="gmMain" data-act="gmDraft" data-v="${g.id}:best" ${GM.pick ? '' : 'disabled'}>Continue</button>` });

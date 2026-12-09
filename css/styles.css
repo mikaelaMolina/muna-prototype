@@ -1452,3 +1452,67 @@ dialog:has(.present) { width: min(920px, calc(100vw - 24px)); }
 .prev-steps { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
 .prev-steps li { display: flex; align-items: flex-start; gap: 8px; font-size: calc(14.5px * var(--fs)); font-weight: 600; line-height: 1.35; }
 .prev-steps .i { width: 18px; height: 18px; flex: none; color: var(--deep); margin-top: 1px; }
+
+/* ================================================================ student work: compact header + numbered stepper */
+.workhead { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin: 0 0 18px; box-shadow: var(--shadow); }
+.workhead .eyebrow { margin: 0 0 2px; }
+.workhead h1 { font-size: calc(clamp(21px, 2.6vw, 25px) * var(--fs)); margin: 0 0 10px; }
+.wh-rule { display: inline-flex; align-items: flex-start; gap: 8px; margin: 0; padding: 6px 12px 6px 10px; border-radius: 8px; font-size: calc(14.5px * var(--fs)); line-height: 1.4; }
+.wh-rule .i { width: 18px; height: 18px; flex: none; margin-top: 1px; }
+.wh-rule.rule-prohibited { background: var(--badbg); color: var(--bad); }
+.wh-rule.rule-allowed { background: var(--infobg); color: var(--info); }
+.wh-rule.rule-required { background: var(--warnbg); color: var(--warn); }
+.wh-ins { margin-top: 10px; border-top: 1px solid var(--line); }
+.wh-ins summary { display: flex; align-items: center; gap: 6px; padding: 10px 0 0; font-size: calc(15px * var(--fs)); font-weight: 700; color: var(--gray); list-style: none; }
+.wh-ins summary::-webkit-details-marker { display: none; }
+.wh-ins summary .i { width: 18px; height: 18px; }
+.wh-ins summary .chev { transition: transform .2s; }
+.wh-ins[open] summary .chev { transform: rotate(180deg); }
+.wh-ins p { margin: 8px 0 0; font-size: calc(15.5px * var(--fs)); white-space: pre-wrap; }
+
+.stepper { list-style: none; display: flex; margin: 0 0 22px; padding: 0; }
+.stepper li { flex: 1; min-width: 0; position: relative; }
+/* connector line to the previous step */
+.stepper li + li::before { content: ""; position: absolute; top: 17px; right: calc(50% + 22px); left: calc(-50% + 22px); height: 3px; border-radius: 3px; background: var(--line); }
+.stepper li.past::before, .stepper li.cur::before, .stepper li.done::before { background: var(--soft); }
+.stepper a, .stepper .lock { display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none; color: var(--gray); border-radius: 10px; padding: 0 2px; }
+.st-dot { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: calc(15px * var(--fs)); background: var(--surface); border: 2px solid var(--field-line); color: var(--gray); position: relative; z-index: 1; transition: transform .15s; }
+.st-dot .i { width: 18px; height: 18px; }
+.st-l { font-size: calc(13.5px * var(--fs)); font-weight: 700; text-align: center; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stepper a:hover .st-dot { transform: scale(1.08); border-color: var(--coral); }
+.stepper .done .st-dot { background: var(--soft); border-color: var(--soft); color: #fff; }
+.stepper .cur .st-dot { background: var(--coral); border-color: var(--coral); color: #fff; box-shadow: 0 0 0 5px var(--blush); }
+.stepper .cur .st-l { color: var(--deep); }
+.stepper .lock { opacity: .55; cursor: not-allowed; }
+@media (max-width: 480px) { .st-l { font-size: calc(12px * var(--fs)); } .st-dot { width: 32px; height: 32px; } .stepper li + li::before { top: 15px; } }
+
+/* ================================================================ after submitting: where the work is */
+.subtrack { list-style: none; display: flex; margin: 0 0 18px; padding: 0; }
+.subtrack li { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; font-size: calc(14px * var(--fs)); font-weight: 700; color: var(--gray); text-align: center; }
+.subtrack li + li::before { content: ""; position: absolute; top: 19px; right: calc(50% + 24px); left: calc(-50% + 24px); height: 3px; border-radius: 3px; background: var(--line); }
+.subtrack li.done::before, .subtrack li.cur::before, .subtrack li.warn::before { background: var(--ok); }
+.stk-dot { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 2px solid var(--field-line); color: var(--gray); }
+.stk-dot .i { width: 20px; height: 20px; }
+.subtrack .done .stk-dot { background: var(--ok); border-color: var(--ok); color: #fff; }
+.subtrack .done { color: var(--ok); }
+.subtrack .cur .stk-dot { border-color: var(--skydeep); color: var(--skydeep); background: var(--skybg); box-shadow: 0 0 0 5px var(--skybg); }
+.subtrack .cur { color: var(--info); }
+.subtrack .warn .stk-dot { border-color: var(--warn); color: var(--warn); background: var(--warnbg); box-shadow: 0 0 0 5px var(--warnbg); }
+.subtrack .warn { color: var(--warn); }
+
+/* ================================================================ plain meta line (assignment facts) */
+.metarow { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; margin: -6px 0 18px; padding: 0; font-size: calc(15px * var(--fs)); color: var(--gray); font-weight: 600; }
+.metarow li { display: inline-flex; align-items: center; gap: 6px; }
+.metarow .i { width: 17px; height: 17px; color: var(--deep); }
+
+/* signed-in app screens don't need the tagline footer */
+body.app .footer { display: none; }
+body.app main { padding-bottom: 48px; }
+/* step prompt: the question is the heading; a short friendly note sits beside it */
+.steph { display: block; font-family: "Nunito", var(--font); font-size: calc(19px * var(--fs)); font-weight: 900; line-height: 1.3; margin: 0 0 12px; }
+.steph span { display: block; font-family: var(--font); font-size: calc(15px * var(--fs)); font-weight: 500; color: var(--gray); margin-top: 2px; }
+label.steph .hint { font-family: var(--font); }
+/* long titles keep the page's buttons beside them instead of dropping below */
+.pagehead > div:first-child { flex: 1 1 320px; min-width: 0; }
+label.field.steph { font-size: calc(19px * var(--fs)); }
+label.field.steph .hint { font-size: calc(15px * var(--fs)); font-weight: 500; margin-top: 2px; }

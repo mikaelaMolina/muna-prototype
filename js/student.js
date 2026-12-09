@@ -174,10 +174,13 @@ function aiNoteOk(sub, a) {
   return fields.every(k => ai[k].trim());
 }
 function stepNav(sub, a, step) {
-  const steps = stepsFor(a);
-  return `<ol class="steps" aria-label="Your progress">${steps.map(([k, l]) => {
-    const cur = k === step, done = stepDone(sub, a, k), open = canOpenStep(sub, a, k);
-    return `<li>${open ? `<a href="#/student/work/${a.id}/${k}" class="${done ? 'done' : ''}" ${cur ? 'aria-current="step"' : ''}>${l}${done ? '<span class="sr-only"> (done)</span>' : ''}</a>` : `<span class="lock" title="Finish Think First first">${l}<span class="sr-only"> (locked)</span></span>`}</li>`;
+  const steps = stepsFor(a), cur = steps.findIndex(([k]) => k === step);
+  return `<ol class="stepper" aria-label="Your progress">${steps.map(([k, l], i) => {
+    const isCur = k === step, done = stepDone(sub, a, k) && !isCur, open = canOpenStep(sub, a, k);
+    const dot = `<span class="st-dot" aria-hidden="true">${done ? ic('check') : open ? i + 1 : ic('lock')}</span><span class="st-l">${l}</span>`;
+    const cls = `${done ? 'done' : ''} ${isCur ? 'cur' : ''} ${i < cur ? 'past' : ''}`;
+    return `<li class="${cls}">${open ? `<a href="#/student/work/${a.id}/${k}" ${isCur ? 'aria-current="step"' : ''}>${dot}${done ? '<span class="sr-only"> (done)</span>' : ''}</a>`
+      : `<span class="lock" title="Finish Think First first">${dot}<span class="sr-only"> (locked)</span></span>`}</li>`;
   }).join('')}</ol>`;
 }
 /** Plain-language reason the Next/Submit button is still disabled ('' when the step is done). */
@@ -213,12 +216,13 @@ function nextStepBtn(sub, a, step, label = 'Next') {
   </div>`;
 }
 function workHeader(a) {
-  const c = classById(a.classId);
-  return `<div class="card" style="padding:18px">
-    <p class="eyebrow">${esc(c.subject)} · Due ${esc(fmtDue(a.due))}</p>
-    <h1 style="font-size:22px">${esc(a.title)}</h1>
-    ${a.instructions ? `<details style="margin-bottom:10px"><summary class="small">Instructions</summary><p class="small" style="margin:6px 0 0;white-space:pre-wrap">${esc(a.instructions)}</p></details>` : ''}
-    <div class="banner ${esc(a.rule)}">${ic(RULES[a.rule].icon)}<span><b>${RULES[a.rule].label}</b>${a.rule !== 'prohibited' ? ` · ${esc(rolesText(a.roles))}` : ''}</span></div></div>`;
+  const c = classById(a.classId), r = RULES[a.rule];
+  return `<div class="workhead">
+    <div class="wh-main"><p class="eyebrow">${esc(c.subject)} · Due ${esc(fmtDue(a.due))}</p>
+      <h1>${esc(a.title)}</h1></div>
+    <p class="wh-rule rule-${esc(a.rule)}">${ic(r.icon)}<span><b>${a.rule === 'prohibited' ? 'No AI' : a.rule === 'required' ? 'Use AI' : 'AI allowed'}</b>${a.rule !== 'prohibited' ? ` for ${esc(rolesText(a.roles))}` : ''}</span></p>
+    ${a.instructions ? `<details class="wh-ins"><summary>${ic('file-text')} Instructions ${ic('chevron-down', 'chev')}</summary><p>${esc(a.instructions)}</p></details>` : ''}
+  </div>`;
 }
 
 /* ---- session + activity tracking (used by every sandbox step) ---- */
@@ -254,7 +258,7 @@ addRoute('student/work/:aid/:step?', {
     if (!step || !stepsFor(a).some(([k]) => k === step)) step = firstOpenStep(sub, a);
     if (!canOpenStep(sub, a, step)) step = a.thinkFirst && !stepDone(sub, a, 'think') ? 'think' : firstOpenStep(sub, a);
     if (step !== p.step) { history.replaceState(null, '', `#/student/work/${a.id}/${step}`); }
-    return stepNav(sub, a, step) + ({ think: stepThink, write: stepWrite, sources: stepSources, ai: stepAI, check: stepCheck }[step])(sub, a);
+    return workHeader(a) + stepNav(sub, a, step) + ({ think: stepThink, write: stepWrite, sources: stepSources, ai: stepAI, check: stepCheck }[step])(sub, a);
   },
   mount(p) {
     const a = assignmentById(p.aid); if (!a) return;
@@ -286,9 +290,8 @@ addRoute('student/work/:aid/:step?', {
 });
 
 function stepThink(sub, a) {
-  return `${workHeader(a)}
-    <h2>Think First</h2>
-    <label class="field">What do you already know? What are you unsure about?
+  return `
+    <label class="field steph">What do you already know? What are you unsure about?
       <span class="hint">Not graded for being right.</span>
       <textarea id="thinkBox" data-bind="think.text" rows="6" maxlength="3000" placeholder="I already know that…&#10;I am not sure about…">${esc(sub.think.text)}</textarea></label>
     <p class="small muted"><span data-wc="think.text">${words(sub.think.text)}</span> words</p>
@@ -297,9 +300,8 @@ function stepThink(sub, a) {
 
 function stepWrite(sub, a) {
   const unlabeled = sub.pastes.map((p, i) => ({ p, i })).filter(x => !x.p.label);
-  return `${workHeader(a)}
-    <h2>Write</h2>
-    <p class="small muted">Saves as you type.</p>
+  return `
+    <h2 class="sr-only">Write</h2>
     <div id="pasteSlot">${unlabeled.length ? pastePrompt(unlabeled[unlabeled.length - 1].i, unlabeled[unlabeled.length - 1].p, a) : ''}</div>
     <label class="field"><span class="sr-only">Your work</span>
       <textarea id="editor" class="editor" spellcheck="true" placeholder="Start writing…">${esc(sub.text)}</textarea></label>
@@ -346,9 +348,8 @@ function mountWrite(sub, a) {
 }
 
 function stepSources(sub, a) {
-  return `${workHeader(a)}
-    <h2>Sources</h2>
-    <p class="small muted">What did you read or watch?</p>
+  return `
+    <h2 class="steph">What did you read or watch?</h2>
     ${sub.sources.length ? `<div class="card">${sub.sources.map((s, i) => `<div class="fact ok"><span class="dot" aria-hidden="true">${i + 1}</span><span class="grow">${esc(s.title)}${s.link ? `<br><span class="tiny muted" style="word-break:break-all">${esc(s.link)}</span>` : ''}</span>
       <button class="linkbtn" data-act="sbDelSource" data-v="${a.id}:${i}" aria-label="Remove source ${i + 1}">Remove</button></div>`).join('')}</div>` : ''}
     <form class="card" data-form="addSource" data-aid="${a.id}" novalidate>
@@ -375,9 +376,8 @@ function stepAI(sub, a) {
     ? `<label class="field">${label}${area ? `<textarea data-bind="ai.${k}" rows="3" maxlength="2000" placeholder="${esc(ph)}">${esc(ai[k])}</textarea>` : `<input type="text" data-bind="ai.${k}" maxlength="200" value="${esc(ai[k])}" placeholder="${esc(ph)}">`}</label>` : '';
   const fields = `${fld('tool', 'AI tool', 'ChatGPT, Gemini, Meta AI…')}${fld('purpose', 'Used it for', 'Check my grammar')}
     ${fld('prompts', 'Your prompts', 'What you typed', true)}${fld('changes', 'What you kept or changed', 'I kept… I changed…', true)}`;
-  return `${workHeader(a)}
-    <h2>AI note</h2>
-    <p class="small muted">Honest is always better.</p>
+  return `
+    <h2 class="steph">Did you use AI? <span>Honest is always better.</span></h2>
     <div class="card">
       ${r !== 'required' ? `<label class="check"><input type="checkbox" data-change="sbNoAI" data-v="${a.id}" ${ai.none ? 'checked' : ''}> I didn’t use AI</label>` : ''}
       ${ai.none && r !== 'required' ? '' : `<div style="margin-top:12px">${r === 'prohibited' ? '<p class="small"><b>AI isn’t allowed here.</b> Used it anyway? Say how.</p>' : ''}${fields}</div>`}
@@ -392,9 +392,8 @@ function stepCheck(sub, a) {
     sub.uc.answers = qs.map((q, i) => sub.uc.questions[i] === q ? sub.uc.answers[i] || '' : '');
     sub.uc.questions = qs; sub.uc.basis = basis; touch(sub); saveDB();
   }
-  return `${workHeader(a)}
-    ${muni('Almost done! Explain it in your own words.')}
-    <h2>Understanding Check</h2>
+  return `
+    <h2 class="steph">Explain it in your own words <span>Almost done!</span></h2>
     ${sub.uc.questions.map((q, i) => `<div class="qa"><label class="field" style="margin:0"><span class="q" style="display:block">${i + 1}. ${esc(q)}</span>
       <textarea data-bind="uc.answers.${i}" rows="3" maxlength="2000">${esc(sub.uc.answers[i] || '')}</textarea></label>
       <p class="tiny muted" style="margin:4px 0 0"><span data-wc="uc.answers.${i}">${words(sub.uc.answers[i])}</span> / 5+ words</p></div>`).join('')}
@@ -446,18 +445,26 @@ Object.assign(ACT, {
 });
 
 /* ================================================================ after submitting */
+/** Where the work is now: Turned in → Teacher review (or "Your reply") → Done. */
+function subTracker(sub) {
+  const st = sub.status, reply = ['followup', 'concern'].includes(st), done = st === 'accepted';
+  const mid = reply ? ['message-circle', 'Your reply', 'warn'] : ['eye', 'Teacher review', done ? 'done' : 'cur'];
+  const steps = [['check', 'Turned in', 'done'], mid, ['circle-check', 'Done', done ? 'done' : '']];
+  return `<ol class="subtrack" aria-label="Where your work is">${steps.map(([icn, l, cls]) => `<li class="${cls}"${cls === 'cur' || cls === 'warn' ? ' aria-current="step"' : ''}><span class="stk-dot" aria-hidden="true">${ic(cls === 'done' ? 'check' : icn)}</span><span>${l}</span></li>`).join('')}</ol>`;
+}
 function submittedView(sub, a) {
   const r = sub.review, c = classById(a.classId);
   const status = {
-    submitted: muni('Submitted! Your teacher will review it.'),
+    submitted: muni('Sent! Your teacher will check it.'),
     answered: muni('Answers sent. Your teacher will check soon.'),
     replied: muni('Reply sent.'),
     followup: muni('Your teacher has a few questions.'),
-    concern: muni('Your teacher has a concern. Reply below.'),
+    concern: muni('Your teacher has a question about this. Reply below.'),
     accepted: muni('Accepted. Great job thinking first!')
   }[sub.status] || '';
   return `
-    <div class="pagehead"><div><p class="eyebrow">${esc(c.subject)}</p><h1>${esc(a.title)}</h1></div>${statusChip(sub)}</div>
+    <div class="pagehead"><div><p class="eyebrow">${esc(c.subject)}</p><h1>${esc(a.title)}</h1></div></div>
+    ${subTracker(sub)}
     ${status}
     ${sub.status === 'accepted' ? `<div class="card"><p class="eyebrow">Score</p><p class="score">${esc(r.score)}<span class="small muted"> / ${esc(a.points)}</span></p>${r.comment ? `<p class="small" style="white-space:pre-wrap">“${esc(r.comment)}”</p>` : ''}</div>` : ''}
     ${sub.status === 'followup' ? `<form class="card" data-form="answerFollowup" data-sid="${sub.id}" novalidate><h2>Questions</h2>

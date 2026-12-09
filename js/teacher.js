@@ -452,9 +452,9 @@ addRoute('teacher/assign/:aid', {
     const counts = Object.fromEntries(Object.keys(STATUS).map(k => [k, rows.filter(r => r.sub?.status === k).length]));
     return `
     <div class="pagehead"><div><p class="eyebrow">${esc(c.name)}</p><h1>${esc(a.title)}</h1></div>
-      <a class="btn ghost sm" href="#/teacher/assign/${a.id}/edit">Edit</a></div>
-    <div class="chips"><span class="chip">${ic(RULES[a.rule].icon)} ${RULES[a.rule].label}</span><span class="chip y">Due ${esc(fmtDue(a.due))}</span>
-      <span class="chip s">${esc(a.points)} points · ${esc(comp ? comp.name : '–')}</span>${a.setupMs ? `<span class="chip n">${ic('timer')} set up in ${fmtDur(a.setupMs)}</span>` : ''}</div>
+      <a class="btn ghost sm" href="#/teacher/assign/${a.id}/edit">${ic('pencil')} Edit</a></div>
+    <ul class="metarow"><li>${ic(RULES[a.rule].icon)} ${RULES[a.rule].label.replace(' for specific roles', '')}</li><li>${ic('calendar')} Due ${esc(fmtDue(a.due))}</li>
+      <li>${ic('target')} ${esc(a.points)} pts · ${esc(comp ? comp.name : '–')}</li>${a.setupMs ? `<li>${ic('timer')} Set up in ${fmtDur(a.setupMs)}</li>` : ''}</ul>
     <div class="bigstats">
       ${bigStat(counts.submitted + counts.answered + counts.replied, 'to review', 'clipboard-check', 'coral', { hot: counts.submitted + counts.answered + counts.replied > 0 })}
       ${bigStat(counts.accepted, 'accepted', 'circle-check', 'green')}
@@ -499,8 +499,8 @@ addRoute('teacher/review/:sid', {
     <div class="pagehead"><div class="row"><span class="avatar" style="width:52px;height:52px;font-size:18px" aria-hidden="true">${esc(initials(stu.name))}</span>
       <div><p class="eyebrow" style="margin:0">${esc(a.title)}</p><h1>${esc(stu.name)}</h1></div></div>
       <div class="row">${statusChip(sub)}${isDraft ? '' : `<button class="btn coral sm jump-decide" data-act="scrollToEl" data-v="h-dc">${ic('arrow-down')} Decide</button>`}</div></div>
-    <div class="chips">${sub.submittedAt ? `<span class="chip y">Submitted ${esc(fmtWhen(sub.submittedAt))}</span>` : ''}
-      ${a.due && sub.submittedAt > new Date(a.due + 'T23:59:59').getTime() ? '<span class="chip r">Late</span>' : ''}<span class="chip">${ic(RULES[a.rule].icon)} ${RULES[a.rule].label}</span></div>
+    <ul class="metarow">${sub.submittedAt ? `<li>${ic('clock')} Submitted ${esc(fmtWhen(sub.submittedAt))}</li>` : ''}
+      ${a.due && sub.submittedAt > new Date(a.due + 'T23:59:59').getTime() ? '<li><span class="chip r">Late</span></li>' : ''}<li>${ic(RULES[a.rule].icon)} ${RULES[a.rule].label}</li></ul>
     ${isDraft ? `<div class="banner note" style="margin-bottom:16px">${ic('pencil')}<span>Still working. You can decide once they submit.</span></div>` : ''}
     <section class="card sumcard" aria-labelledby="h-sum">
       <div class="sum-top">${badge(calm ? 'circle-check' : 'eye', calm ? 'green' : 'yellow', 'lg')}

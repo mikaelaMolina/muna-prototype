@@ -64,7 +64,8 @@ function crumbBar(crumbs, route) {
     .filter(a => matchRoute((a.getAttribute('href') || '').replace(/^#\/?/, ''))?.route !== route);
   const up = links[links.length - 1];
   const back = up ? `<a class="backbtn" href="${esc(up.getAttribute('href'))}">${ic('arrow-left')}<span>Back to ${esc(up.textContent)}</span></a>` : '';
-  return `<div class="crumbbar">${back}<nav class="crumbs" aria-label="Breadcrumb">${crumbs}</nav></div>`;
+  // The full trail only helps on deeper screens; one level up, the Back button already says it.
+  return `<div class="crumbbar">${back}${links.length >= 3 ? `<nav class="crumbs" aria-label="Breadcrumb">${crumbs}</nav>` : ''}</div>`;
 }
 /** Re-render the same screen, keeping scroll position and focus. */
 function refresh() {
