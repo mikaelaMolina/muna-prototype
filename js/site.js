@@ -33,7 +33,7 @@ addRoute('', {
       <div class="bubble-img l" aria-hidden="true"><img src="assets/muni.svg" alt=""></div>
       <p class="eyebrow">The AI-ready classroom</p>
       <h1 id="hero-h">Grade the <span class="hl">thinking</span>,<br>not a guess</h1>
-      <p class="lede">See how every piece of work was made. No AI detectors, no false accusations.</p>
+      <p class="lede">See how work was made. No AI detectors, no false accusations.</p>
       <div class="ctas">
         <a class="btn coral lg" href="#/start/teacher">I’m a teacher</a>
         <a class="btn ghost lg" href="#/start/student">I’m a student</a>
@@ -46,9 +46,9 @@ addRoute('', {
 
     <div class="wrap">
       <section class="showcase" aria-label="Muna on a phone">
-        <div class="float f1"><span class="tag">AI rule</span><b>AI allowed for brainstorming</b>Set per assignment</div>
+        <div class="float f1"><span class="tag">AI rule</span><b>AI allowed for brainstorming</b></div>
         <div class="float f2"><span class="tag">Think First</span><b>Starts with what you know</b></div>
-        <div class="float f3"><span class="tag">Understanding Check</span><b>3 / 3 answered</b>From the student’s own work</div>
+        <div class="float f3"><span class="tag">Understanding Check</span><b>3 / 3 answered</b></div>
         <div class="float f4" aria-hidden="true"><span><i style="background:var(--coral)"></i>Typed</span><span><i style="background:var(--yellow)"></i>Pasted, cited</span><span><i style="background:var(--skydeep)"></i>AI, disclosed</span></div>
         ${phoneProcess()}
         ${phoneGame()}
@@ -63,9 +63,9 @@ addRoute('', {
             <h3 id="cmp-a">A score with no reasons</h3>
             <div class="cmp-gauge" aria-hidden="true"><b>73%</b><span>“Likely AI”</span></div>
             <ul>
-              <li>${ic('x')} One number, no evidence behind it</li>
-              <li>${ic('x')} Flags honest students, especially second-language writers</li>
-              <li>${ic('x')} Students can’t explain or respond</li>
+              <li>${ic('x')} One number, no evidence</li>
+              <li>${ic('x')} Flags honest students</li>
+              <li>${ic('x')} Students can’t respond</li>
             </ul>
           </article>
           <article class="cmp cmp-good" aria-labelledby="cmp-b">
@@ -73,9 +73,9 @@ addRoute('', {
             <h3 id="cmp-b">The story of how it was made</h3>
             <div class="cmp-bars" aria-hidden="true"><i style="height:30%"></i><i style="height:45%"></i><i style="height:62%"></i><i class="y" style="height:80%"></i><i class="y" style="height:100%"></i></div>
             <ul>
-              <li>${ic('check')} Drafts, writing time, labeled pastes, and sources</li>
-              <li>${ic('check')} Questions made from the student’s own work</li>
-              <li>${ic('check')} Students can reply, and you make the final call</li>
+              <li>${ic('check')} Drafts, time, pastes, and sources</li>
+              <li>${ic('check')} Questions from the student’s own work</li>
+              <li>${ic('check')} Students reply, you decide</li>
             </ul>
           </article>
         </div>
@@ -121,10 +121,10 @@ addRoute('', {
         <h2 class="section-title center" id="h-h">Fair grading in four steps</h2>
         <p class="section-lede center">About five minutes per submission.</p>
         <ol class="circles">
-          ${[['c-coral', 'Set the rule', 'Teacher', 'Choose if AI is off, limited to certain uses, or required.'],
-             ['c-yellow', 'Think first', 'Student', 'Students write what they already know before they search.'],
-             ['c-sky', 'See the process', 'Teacher', 'Drafts, pastes, sources, and answers in one view.'],
-             ['c-navy', 'Decide fairly', 'Teacher', 'Accept, ask a follow-up, or raise a concern they can answer.']]
+          ${[['c-coral', 'Set the rule', 'Teacher', 'AI off, limited, or required.'],
+             ['c-yellow', 'Think first', 'Student', 'Students write what they know first.'],
+             ['c-sky', 'See the process', 'Teacher', 'Drafts, pastes, and sources in one view.'],
+             ['c-navy', 'Decide fairly', 'Teacher', 'Accept, ask, or raise a concern.']]
             .map(([c, t, who, d], i) => `<li><div class="circle ${c}"><span class="n">0${i + 1}</span><b>${t}</b><span>${who}</span></div><p>${d}</p></li>`).join('')}
         </ol>
       </section>
@@ -138,10 +138,10 @@ addRoute('', {
       <section class="section" id="faq" aria-labelledby="q-h">
         <h2 class="section-title center" id="q-h">Questions teachers ask</h2>
         <div class="faq">
-          <details><summary>Does Muna tell me if a student used AI?${ic('chevron-down', 'chev')}</summary><p>No. Muna never gives a “% AI” score. It shows how the work was made and what the student says about it, so you can talk with them and decide.</p></details>
-          <details><summary>Where is the data saved?${ic('chevron-down', 'chev')}</summary><p>In this browser only. Nothing is sent to a server. To move work between devices, you export a file and import it on the other device.</p></details>
+          <details><summary>Does Muna tell me if a student used AI?${ic('chevron-down', 'chev')}</summary><p>No. Muna never gives a “% AI” score. It shows how the work was made, so you can talk with the student and decide.</p></details>
+          <details><summary>Where is the data saved?${ic('chevron-down', 'chev')}</summary><p>In this browser only. To move work, export a file and import it on the other device.</p></details>
           <details><summary>Do students need an account or email?${ic('chevron-down', 'chev')}</summary><p>No. Students join with a class code and their name.</p></details>
-          <details><summary>Can I use my DepEd grading system?${ic('chevron-down', 'chev')}</summary><p>Yes. Pick a DepEd preset (with transmutation) or set your own components and weights for each class.</p></details>
+          <details><summary>Can I use my DepEd grading system?${ic('chevron-down', 'chev')}</summary><p>Yes. Pick a DepEd preset or set your own weights.</p></details>
         </div>
       </section>
 
@@ -193,12 +193,12 @@ addRoute('start/:role?', {
     <div class="roles">
       <a class="role t" href="#/start/teacher">
         <span class="role-ic" aria-hidden="true">${ic('school')}</span>
-        <h2>I’m a teacher</h2><p>${DB.teacher ? `Welcome back, ${esc(DB.teacher.name)}.` : 'Set up your classes in about a minute.'}</p>
+        <h2>I’m a teacher</h2>${DB.teacher ? `<p>Welcome back, ${esc(DB.teacher.name)}.</p>` : ''}
         <ul class="role-list"><li>${ic('check')} Set AI rules for each task</li><li>${ic('check')} See how work was made</li><li>${ic('check')} Grade with DepEd weights</li></ul>
         <span class="go">${DB.teacher ? 'Continue' : 'Get started'} ${ic('arrow-right')}</span></a>
       <a class="role s" href="#/start/student">
         <span class="role-ic" aria-hidden="true">${ic('book-open')}</span>
-        <h2>I’m a student</h2><p>Join your class with the code from your teacher.</p>
+        <h2>I’m a student</h2>
         <ul class="role-list"><li>${ic('check')} No email or password</li><li>${ic('check')} Your work saves as you go</li><li>${ic('check')} Play the Evidence Game</li></ul>
         <span class="go">Join a class ${ic('arrow-right')}</span><img src="assets/muni.svg" alt=""></a>
     </div>
@@ -214,14 +214,14 @@ addRoute('settings', {
     const stu = DB.session.role === 'student' ? currentStudent() : null;
     const kb = Math.ceil(new Blob([localStorage.getItem(STORE_KEY) || '']).size / 1024);
     return `
-    <div class="pagehead"><div><h1>Settings</h1><p class="sub">Make Muna easier to read, and keep your work safe.</p></div></div>
+    <div class="pagehead"><div><h1>Settings</h1></div></div>
     <section class="card">
       <h2>Text size and colors</h2>
-      <p class="small muted">Pick what is easiest on your eyes. You can also change this any time with the <b>Display</b> button at the top.</p>
+      <p class="small muted">Also under <b>Display</b> at the top.</p>
       <div class="dp-controls dp-page">${displayControls()}</div>
     </section>
     <h2 style="margin-top:28px">Your saved work</h2>
-    <p class="small muted">Everything is saved in this browser only (${kb} KB).</p>
+    <p class="small muted">Saved in this browser only (${kb} KB).</p>
     <div class="bigstats">
       ${bigStat(DB.classes.length, 'classes', 'school', 'coral')}
       ${bigStat(DB.students.length, 'students', 'users', 'blue')}
@@ -229,7 +229,7 @@ addRoute('settings', {
     </div>
     <section class="card">
       <h2>Move to another device</h2>
-      <p class="small muted">${stu ? 'Save your work as a file, then send the file to your teacher.' : 'Save a file here, then open it on the other device with “Import file”.'}</p>
+      <p class="small muted">${stu ? 'Save your work as a file and send it to your teacher.' : 'Export here, then import on the other device.'}</p>
       <div class="btnrow">
         ${stu ? `<button class="btn coral" data-act="exportMine">Export my work</button>` : `<button class="btn coral" data-act="exportAll">Export all</button>`}
         <button class="btn ghost" data-act="importFile">Import file</button>
@@ -237,7 +237,7 @@ addRoute('settings', {
     </section>
     <section class="card">
       <h2>Start over</h2>
-      <p class="small muted">Deletes every class, student, and submission saved in this browser. Export first if you want to keep anything.</p>
+      <p class="small muted">Deletes everything in this browser. Export first to keep it.</p>
       <button class="btn danger" data-act="resetAll">Erase all data</button>
     </section>`;
   }

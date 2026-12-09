@@ -14,9 +14,9 @@ const TANONG = [['T', 'Trace', 'Where did it come from?'], ['A', 'Assess', 'What
 const STEP_KEYS = ['Trace', 'Assess', 'Nail down', 'Observe', 'Notice', 'Govern'];
 
 const VERDICTS = {
-  supported: { label: 'Supported', icon: 'shield-check', tone: 'green', desc: 'Strong, current, official evidence backs the claim.' },
-  unverified: { label: 'Unverified', icon: 'circle-help', tone: 'blue', desc: 'There is not enough evidence either way yet.' },
-  misleading: { label: 'Misleading', icon: 'triangle-alert', tone: 'orange', desc: 'Evidence shows it is false, outdated, or taken out of context.' }
+  supported: { label: 'Supported', icon: 'shield-check', tone: 'green', desc: 'Good, current evidence backs it up.' },
+  unverified: { label: 'Unverified', icon: 'circle-help', tone: 'blue', desc: 'Not enough evidence yet.' },
+  misleading: { label: 'Misleading', icon: 'triangle-alert', tone: 'orange', desc: 'False, old, or out of context.' }
 };
 /** Verdict icon in its colored badge, e.g. vIcon('misleading'). */
 const vIcon = (k, cls = '') => badge(VERDICTS[k].icon, VERDICTS[k].tone, cls);

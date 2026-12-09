@@ -17,16 +17,15 @@ addRoute('student/login', {
     ${muni('Hi! Enter your class code. Isip muna!')}
     <h1>Join your class</h1>
     <form class="card" data-form="studentJoin" novalidate>
-      <label class="field">Class code<span class="hint">Your teacher gives you this. It looks like <span class="nowrap">MUN-AB12</span>.</span><input type="text" name="code" class="code" maxlength="9" autocomplete="off" autocapitalize="characters" placeholder="MUN-XXXX" required></label>
-      <label class="field">Your full name<span class="hint">First and last name, so your teacher knows it is you.</span><input type="text" name="name" maxlength="60" autocomplete="name" required placeholder="Bea Dela Cruz"></label>
+      <label class="field">Class code<span class="hint">From your teacher</span><input type="text" name="code" class="code" maxlength="9" autocomplete="off" autocapitalize="characters" placeholder="MUN-XXXX" required></label>
+      <label class="field">First and last name<input type="text" name="name" maxlength="60" autocomplete="name" required placeholder="Bea Dela Cruz"></label>
       <div id="joinErr" role="alert"></div>
       <button class="btn coral lg block">Join my class ${ic('arrow-right')}</button>
     </form>
     ${here.length ? `<h2 style="margin-top:28px">Already joined on this device?</h2>
       <ul class="list">${here.map(s => `<li><button class="item" data-act="continueStudent" data-v="${s.id}"><span class="avatar" aria-hidden="true">${esc(initials(s.name))}</span><span class="grow"><b>${esc(s.name)}</b></span><span class="go" aria-hidden="true">›</span></button></li>`).join('')}</ul>` : `
       <section class="card flat" style="margin-top:24px;text-align:center">
-        <b>No classes on this device yet</b>
-        <p class="small muted">Classes are saved in each browser. Try Muna with the sample class and its students.</p>
+        <p class="small muted" style="margin-bottom:10px">No code yet?</p>
         <button class="btn ghost block" data-act="loadSampleStudent">Try the sample class</button>
       </section>`}
     <p class="small muted center" style="margin-top:16px">On your own phone? <button class="linkbtn" data-act="importFile">Import class file</button></p>
@@ -110,7 +109,7 @@ addRoute('student/play', {
     <div class="lobby">
       <img src="assets/muni.svg" alt="" class="lobby-muni">
       <h1>Evidence Game</h1>
-      <p class="lsn-sub">Check a claim like a detective. Enter the room code on the board.</p>
+      <p class="lsn-sub">Type the room code from the board.</p>
       <form class="lobby-form" data-form="joinGame" novalidate>
         <label class="sr-only" for="gcode">Room code</label>
         <input id="gcode" type="text" name="code" class="code" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off">
@@ -288,10 +287,9 @@ addRoute('student/work/:aid/:step?', {
 
 function stepThink(sub, a) {
   return `${workHeader(a)}
-    ${muni('Before you search, what do <i>you</i> already know?')}
     <h2>Think First</h2>
-    <label class="field">What do you know? What are you unsure about?
-      <span class="hint">15+ words. Not graded for being right.</span>
+    <label class="field">What do you already know? What are you unsure about?
+      <span class="hint">Not graded for being right.</span>
       <textarea id="thinkBox" data-bind="think.text" rows="6" maxlength="3000" placeholder="I already know that…&#10;I am not sure about…">${esc(sub.think.text)}</textarea></label>
     <p class="small muted"><span data-wc="think.text">${words(sub.think.text)}</span> words</p>
     ${nextStepBtn(sub, a, 'think', 'Start writing')}`;
@@ -301,7 +299,7 @@ function stepWrite(sub, a) {
   const unlabeled = sub.pastes.map((p, i) => ({ p, i })).filter(x => !x.p.label);
   return `${workHeader(a)}
     <h2>Write</h2>
-    <p class="small muted">Drafts save automatically. Pasting? Muni will ask where it’s from.</p>
+    <p class="small muted">Saves as you type.</p>
     <div id="pasteSlot">${unlabeled.length ? pastePrompt(unlabeled[unlabeled.length - 1].i, unlabeled[unlabeled.length - 1].p, a) : ''}</div>
     <label class="field"><span class="sr-only">Your work</span>
       <textarea id="editor" class="editor" spellcheck="true" placeholder="Start writing…">${esc(sub.text)}</textarea></label>

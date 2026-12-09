@@ -167,17 +167,19 @@ function buildUCQuestions(sub, a) {
 }
 
 /** The AI rule exactly as students see it. Used in setup preview, sandbox, and review. */
+/** Short names for what students share, used in the form chips and the student preview. */
+const DISCLOSE_SHORT = { tool: 'AI tool', purpose: 'Purpose', prompts: 'Prompts', changes: 'What they changed', pasted: 'Paste labels', sources: 'Sources' };
+/** What students see before they start: the AI rule in one line, then the steps as small chips. */
 function ruleBanner(a) {
-  const disc = (a.disclose || []).map(d => (DISCLOSE.find(x => x[0] === d) || [, d])[1].replace(/^./, ch => ch.toLowerCase()).replace(/\bthey\b/g, 'you').replace(/\btheir\b/g, 'your'));
   const txt = {
-    prohibited: '<b>No AI for this task.</b> Muna saves your drafts so your own effort shows.',
-    allowed: `<b>AI allowed only to:</b> ${esc(rolesText(a.roles))}. It may never write your final answer.`,
-    required: `<b>Use AI to:</b> ${esc(rolesText(a.roles))}. Then show how you used it.`
+    prohibited: '<b>No AI</b> for this task',
+    allowed: `<b>AI only for:</b> ${esc(rolesText(a.roles))}`,
+    required: `<b>Use AI for:</b> ${esc(rolesText(a.roles))}`
   }[a.rule] || '';
-  return `<div class="banner ${esc(a.rule)}">${RULES[a.rule] ? ic(RULES[a.rule].icon) : ''}<span>${txt}`
-    + (disc.length ? `<br><span class="tiny">You will share: ${esc(disc.join(', '))}.</span>` : '')
-    + (a.thinkFirst ? '<br><span class="tiny">You will answer Think First before you write.</span>' : '')
-    + (a.ucCount || (a.customQs || []).length ? `<br><span class="tiny">You will answer a short Understanding Check about your own work.</span>` : '')
-    + '</span></div>';
+  const share = (a.disclose || []).map(d => (DISCLOSE_SHORT[d] || d).replace('What they changed', 'changes').toLowerCase().replace(/\bai\b/, 'AI'));
+  const steps = [a.thinkFirst && ['pen-line', 'Think First'], share.length && ['list-checks', `Share ${share.join(', ')}`],
+    (a.ucCount || (a.customQs || []).length) && ['circle-help', 'Understanding Check']].filter(Boolean);
+  return `<div class="banner ${esc(a.rule)}">${RULES[a.rule] ? ic(RULES[a.rule].icon) : ''}<span>${txt}</span></div>`
+    + (steps.length ? `<ul class="prev-steps">${steps.map(([icn, t]) => `<li>${ic(icn)}<span>${esc(t)}</span></li>`).join('')}</ul>` : '');
 }
 const statusChip = sub => { const s = STATUS[sub ? sub.status : 'none'] || { label: 'Not started', chip: 'n' }; return `<span class="chip ${s.chip}">${s.label}</span>`; };

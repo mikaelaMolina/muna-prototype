@@ -121,7 +121,7 @@ addRoute('teacher', {
         <button class="tile add" data-act="newClassDlg"><span class="plus" aria-hidden="true">+</span>New class</button>
       </div>
     </section>
-    <p class="helpline">${ic('circle-help')} Having a hard time using Muna? <button class="linkbtn" data-act="fullTutorial">Take the full tutorial</button></p>`;
+    <p class="helpline">${ic('circle-help')} Need help? <button class="linkbtn" data-act="fullTutorial">Take the tutorial</button></p>`;
   },
   mount() {
     if (TOUR || !(TOUR_REQUEST === 'teacher' || teacherTourDue())) return;
@@ -247,7 +247,7 @@ function classGrades(c) {
     </table></div>
     <div class="btnrow" style="margin-top:12px"><button class="btn ghost sm" data-act="gradesCSV" data-v="${c.id}">Download CSV</button><button class="btn ghost sm" data-act="print">Print</button></div>`
     : '<div class="empty">No students yet.</div>'}
-    <p class="tiny muted" style="margin-top:10px">Only accepted scores count. “So far” = some components have no scores yet.</p>`;
+    <p class="tiny muted" style="margin-top:10px">Only accepted scores count.</p>`;
 }
 ACT.gradesCSV = cid => {
   const c = classById(cid), rows = computeGrades(cid);
@@ -261,7 +261,7 @@ function classGrading(c) {
   return `
     <form class="card" data-form="saveGrading" data-cid="${c.id}" novalidate>
       <h2>Grading system</h2>
-      <div class="field">Your grading file <span class="hint">Kept for reference. Match the components below.</span>
+      <div class="field">Your grading file <span class="hint">For reference only</span>
         <div class="row wrap" style="margin-top:8px"><label class="btn ghost sm">${ic('upload')} Upload<input type="file" id="gradeFile" class="sr-only" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg"></label>
         <span class="small" id="gradeFileName">${g.fileName ? `${ic('check')} ${esc(g.fileName)}` : 'No file yet'}</span></div></div>
       <label class="field">Preset<select id="presetPick"><option value="">Pick a preset…</option>${Object.entries(GRADING_PRESETS).map(([k, p]) => `<option value="${k}">${esc(p.label)}</option>`).join('')}</select></label>
@@ -310,7 +310,7 @@ function classGames(c) {
   return `
     ${live.length ? `<section aria-labelledby="h-live" class="gm-sec"><h2 id="h-live">Running now</h2><ul class="list">${live.map(round).join('')}</ul></section>` : ''}
     <section aria-labelledby="h-lib" class="gm-sec">
-      <div class="sec-head"><h2 id="h-lib">Start a round</h2><p class="muted small">Students check a real-looking claim, card by card, then give a verdict. About 10 minutes.</p></div>
+      <div class="sec-head"><h2 id="h-lib">Start a round</h2></div>
       <div class="scgrid">${SCENARIOS.map(s => `<article class="sccard">
         <div class="sc-top">${kindIcon(s.icon)}<div class="grow"><h3>${esc(s.title)}</h3><p class="sc-meta">${ic('layers')} ${plural(s.cards.length, 'card')} <span aria-hidden="true">·</span> ${ic('clock')} ${s.minutes} min</p></div></div>
         <p class="sc-claim" lang="${esc(s.claimLang)}">${esc(s.claim)}</p>
@@ -362,7 +362,7 @@ function assignmentForm(c, a) {
       </section>
       <section class="card" aria-labelledby="h-a3">
         <h2 id="h-a3">Students share</h2>
-        <div class="pills">${DISCLOSE.map(([k, l]) => `<label data-disc="${k}"><input type="checkbox" name="disclose" value="${k}" ${a.disclose.includes(k) ? 'checked' : ''}>${esc(l.replace('Which AI tool they used', 'AI tool').replace('What they used it for', 'Purpose').replace('The prompts they typed', 'Prompts').replace('What they kept, changed, or rejected', 'What they changed').replace('A label on any pasted text', 'Paste labels').replace('A list of their sources', 'Sources'))}</label>`).join('')}</div>
+        <div class="pills">${DISCLOSE.map(([k, l]) => `<label data-disc="${k}"><input type="checkbox" name="disclose" value="${k}" ${a.disclose.includes(k) ? 'checked' : ''}>${esc(DISCLOSE_SHORT[k] || l)}</label>`).join('')}</div>
       </section>
       <section class="card" aria-labelledby="h-a4">
         <h2 id="h-a4">Checks</h2>
@@ -505,7 +505,7 @@ addRoute('teacher/review/:sid', {
     <section class="card sumcard" aria-labelledby="h-sum">
       <div class="sum-top">${badge(calm ? 'circle-check' : 'eye', calm ? 'green' : 'yellow', 'lg')}
         <div><h2 id="h-sum">${calm ? 'Nothing unusual in how this was made' : `${plural(looks.length, 'thing')} worth a quick look`}</h2>
-        <p class="sum-sub">${passed} of ${facts.length} checks passed · Facts only, never a “% AI” score.</p></div></div>
+        <p class="sum-sub">${passed} of ${facts.length} checks passed</p></div></div>
       <div class="sum-stats">
         <div>${ic('timer')}<b>${fmtDur(activeMs(sub))}</b><span>writing time</span></div>
         <div>${ic('file-text')}<b>${draftCount(sub)}</b><span>${draftCount(sub) === 1 ? 'draft' : 'drafts'}</span></div>
@@ -525,7 +525,7 @@ addRoute('teacher/review/:sid', {
     <div class="cols">
     <div>
       <section class="card" aria-labelledby="h-gr">
-        <div class="row between"><h2 id="h-gr" class="stephead"><span class="stepn">1</span>See how it was made</h2>${pts.length ? '<span class="tiny muted">Tap a bar to read that version</span>' : ''}</div>
+        <div class="row between"><h2 id="h-gr" class="stephead"><span class="stepn">1</span>See how it was made</h2>${pts.length ? '<span class="tiny muted">Tap a bar to read it</span>' : ''}</div>
         ${pts.length ? `
         <div class="bars" role="group" aria-label="Words at each saved version">${pts.map((x, i) => {
           const k = comps[i];
@@ -549,7 +549,7 @@ addRoute('teacher/review/:sid', {
     <div class="sticky">
       <section class="card" aria-labelledby="h-uc">
         <h2 id="h-uc" class="stephead"><span class="stepn">2</span>Check understanding</h2>
-        ${sub.uc.questions.length ? `<p class="small muted">Questions made from ${esc(stu.name.split(' ')[0])}’s own work. Rate each answer.</p>
+        ${sub.uc.questions.length ? `<p class="small muted">Rate each answer.</p>
           ${sub.uc.questions.map((q, i) => `<div class="qa"><p class="q">${i + 1}. ${esc(q)}</p><p class="a">${esc(sub.uc.answers[i] || '(no answer yet)')}</p>
             <div class="seg" role="group" aria-label="Rate answer ${i + 1}">${[['clear', 'Understands'], ['partly', 'Partly'], ['no', 'Not yet']].map(([v, l]) => `<button data-act="rvRate" data-v="${sub.id}:${i}:${v}" aria-pressed="${sub.review.ratings[i] === v}">${l}</button>`).join('')}</div></div>`).join('')}`
           : '<p class="small muted">Not used on this task.</p>'}
@@ -601,7 +601,7 @@ function decisionCard(sub, a, rv, asks, fups) {
   return `
   <form class="card" data-form="decide" data-sid="${sub.id}" aria-labelledby="h-dc" novalidate>
     <h2 id="h-dc" class="stephead"><span class="stepn">3</span>${now ? 'Decision' : 'Decide'}</h2>
-    ${now ? `<div class="banner ${sub.status === 'accepted' ? 'ok' : NEEDS_TEACHER.includes(sub.status) ? 'note' : 'allowed'}" style="margin-bottom:12px">${ic(sub.status === 'accepted' ? 'circle-check' : 'info')}<span><b>Now:</b> ${now}${sub.status === 'accepted' ? '<br><span class="tiny">Pick an option below only if you want to change it.</span>' : ''}</span></div>` : ''}
+    ${now ? `<div class="banner ${sub.status === 'accepted' ? 'ok' : NEEDS_TEACHER.includes(sub.status) ? 'note' : 'allowed'}" style="margin-bottom:12px">${ic(sub.status === 'accepted' ? 'circle-check' : 'info')}<span><b>Now:</b> ${now}${sub.status === 'accepted' ? '<br><span class="tiny">Pick below to change it.</span>' : ''}</span></div>` : ''}
     <div class="optgrid" role="radiogroup" aria-labelledby="h-dc">${[['accept', 'circle-check', 'Accept', 'green'], ['followup', 'message-circle', 'Follow up', 'blue'], ['concern', 'flag', 'Concern', 'red']]
       .map(([v, icn, l, tone]) => `<button type="button" class="opt" role="radio" aria-checked="${d === v}" data-act="rvDecision" data-v="${sub.id}:${v}" style="align-items:center">${badge(icn, tone, 'ico')}<b>${l}</b></button>`).join('')}</div>
     ${d === 'followup' ? '<p class="tiny muted" style="margin:8px 0 0">Grade waits for their answer.</p>' : d === 'concern' ? '<p class="tiny muted" style="margin:8px 0 0">They can reply or appeal.</p>' : ''}
@@ -616,7 +616,7 @@ function decisionCard(sub, a, rv, asks, fups) {
       ${asks.length ? asks.map(x => `<label class="check"><input type="checkbox" name="evidence" value="${esc(x.text)}" ${rv.evidence.includes(x.text) ? 'checked' : ''}> ${esc(x.text)}</label>`).join('') : '<p class="small muted">Nothing flagged. Describe what you saw.</p>'}
       <label class="field" style="margin-top:8px">Your concern<textarea name="concern" rows="4" maxlength="1500" placeholder="What you saw in the process, not a guess about AI.">${esc(rv.concern)}</textarea></label></fieldset>` : ''}
     <p class="err" id="dcErr" role="alert"></p>
-    ${d ? '' : '<p class="next-hint" style="margin-top:12px">Choose Accept, Follow up, or Concern to continue.</p>'}
+    ${d ? '' : '<p class="next-hint" style="margin-top:12px">Pick one to continue.</p>'}
     <button class="btn coral lg block" style="margin-top:${d ? 12 : 8}px" ${d ? '' : 'disabled'}>${now ? 'Update decision' : 'Record decision'}</button>
   </form>`;
 }
@@ -697,8 +697,8 @@ addRoute('teacher/game/:gid', {
       <div class="gb-claim"><p class="eyebrow">The claim</p><p class="gb-text" lang="${esc(sc.claimLang)}">${esc(sc.claim)}</p>
         <p class="gb-en">${esc(sc.claimEn)}</p><p class="gb-from">${ic('forward')} ${esc(sc.from)}</p></div>
       ${g.open ? `<div class="gb-code"><span class="gb-code-h">Room code</span><span class="gb-digits" aria-label="Room code ${esc(g.code.split('').join(' '))}">${g.code.split('').map(d => `<b>${esc(d)}</b>`).join('')}</span>
-        <span class="gb-code-s">Students open <b>Evidence Game</b> and type this code.</span></div>`
-        : `<div class="gb-code closed">${badge('lock', 'gray', 'lg')}<span class="gb-code-s"><b>This round is closed.</b> Students can’t join or change answers.</span></div>`}
+        <span class="gb-code-s">Join in <b>Evidence Game</b></span></div>`
+        : `<div class="gb-code closed">${badge('lock', 'gray', 'lg')}<span class="gb-code-s"><b>Round closed</b></span></div>`}
     </div>
     <div class="bigstats">
       ${bigStat(done.length, done.length === 1 ? 'student answered' : 'students answered', 'user-check', 'green')}
@@ -712,8 +712,7 @@ addRoute('teacher/game/:gid', {
             : `<div class="empty small">${badge('clock', 'blue', 'big')}Waiting for the first verdict.${g.open ? ` Room code <b>${esc(g.code)}</b>.` : ''}</div>`}
         </section>
         <section class="card" aria-labelledby="h-steps"><h2 id="h-steps">T.A.N.O.N.G. steps used</h2>
-          <p class="small muted">How many students opened a card that practices each step.</p>
-          <ol class="steprows">${STEP_KEYS.map((st, i) => `<li><span class="coin sm" aria-hidden="true">${TANONG[i][0]}</span><span class="sr-name"><b>${st}</b><small>${esc(TANONG[i][2])}</small></span><span class="track"><span class="fill" style="width:${pct(stepUse[i])}%"></span></span><b class="sr-n">${stepUse[i]}</b></li>`).join('')}</ol>
+          <ol class="steprows">${STEP_KEYS.map((st, i) => `<li title="${esc(TANONG[i][2])}"><span class="coin sm" aria-hidden="true">${TANONG[i][0]}</span><span class="sr-name"><b>${st}</b></span><span class="track"><span class="fill" style="width:${pct(stepUse[i])}%"></span></span><b class="sr-n">${stepUse[i]}</b></li>`).join('')}</ol>
         </section>
         <section class="card" aria-labelledby="h-pl"><h2 id="h-pl">Answers ${done.length ? `<span class="chip n">${done.length}</span>` : ''}</h2>
           ${done.length ? `<ul class="anslist">${done.map(pl => { const st = studentById(pl.studentId), best = sc.cards.find(x => x.id === pl.best); return `<li class="gans">
@@ -726,7 +725,7 @@ addRoute('teacher/game/:gid', {
         </section>
       </div>
       <div class="sticky">
-        <details class="card keycard"><summary>${badge('key-round', 'yellow')}<span class="grow"><b>Answer key</b><small>Hidden so you can show this screen</small></span>${ic('chevron-down', 'chev')}</summary>
+        <details class="card keycard"><summary>${badge('key-round', 'yellow')}<span class="grow"><b>Answer key</b><small>Tap to show</small></span>${ic('chevron-down', 'chev')}</summary>
           <div class="key-in"><p class="key-v">${vIcon(sc.answer, 'sm')} <b>${VERDICTS[sc.answer].label}</b></p><p class="small">${esc(sc.explain)}</p>
           <p class="small" style="margin:0"><b>Strongest cards:</b> ${sc.best.map(id => esc(sc.cards.find(x => x.id === id).title)).join(', ')}</p></div></details>
         <section class="card cream discuss">${badge('message-circle', 'yellow')}<div><h2>Discuss together</h2><p class="small" style="margin:0">${esc(sc.discuss)}</p></div></section>
@@ -740,7 +739,7 @@ ACT.presentGame = gid => {
   openDialog(`<div class="present"><button class="iconbtn x" data-act="closeDlg" aria-label="Close">${ic('x')}</button>
     <img src="assets/muni.svg" alt="" class="present-muni"><p class="eyebrow">Evidence Game</p><h2>Is this true?</h2>
     <p class="present-claim" lang="${esc(sc.claimLang)}">${esc(sc.claim)}</p>
-    <p class="present-how">Open <b>Evidence Game</b> in Muna and type the room code</p>
+    <p class="present-how">Join in <b>Evidence Game</b> with this code</p>
     <div class="gb-digits big" aria-label="Room code ${esc(g.code.split('').join(' '))}">${g.code.split('').map(d => `<b>${esc(d)}</b>`).join('')}</div></div>`, { wide: true });
 };
 Object.assign(ACT, {

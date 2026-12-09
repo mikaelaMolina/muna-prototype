@@ -72,7 +72,7 @@ function lsn(sc, play, pos, body, foot) {
 function gmIntro(g, sc, play) {
   gmFresh(`${g.id}:intro`, play.gut);
   const body = `
-    ${muniSay('A new message just landed in your group chat. Let’s check it <b>before</b> we believe it!')}
+    ${muniSay('Is this message true? Let’s check <b>before</b> we believe it!')}
     <ol class="howto" aria-label="How to play">${HOWTO.map(([icn, tone, t], i) => `<li><span class="howto-n" aria-hidden="true">${i + 1}</span>${ic(icn)}<span>${t}</span></li>`).join('')}</ol>
     <div class="phonechat">
       <div class="pc-h">${av('G10', '#7C5CFC')}<div><b>Class group chat</b><small>${esc(sc.from)}</small></div></div>
@@ -86,11 +86,11 @@ function gmIntro(g, sc, play) {
       </div></div>
     </div>
     <h1 class="lsn-q">What’s your first feeling?</h1>
-    <p class="lsn-sub">There is no wrong answer here. We’ll compare it with your verdict at the end.</p>
+    <p class="lsn-sub">No wrong answer. Go with your gut.</p>
     <div class="dgrid3" role="radiogroup" aria-label="First feeling">${Object.entries(GUTS).map(([k, x], i) =>
       radioTile(k, i, GM.pick === k, `${badge(x.icon, x.tone, 'lg')}<b>${x.label}</b>`, 'gut')).join('')}</div>
     ${sc.practice ? '<p class="tiny muted center" style="margin-top:18px">Practice scenario · made up for class</p>' : ''}`;
-  return lsn(sc, play, 0, body, { html: `<span class="foot-note">${plural(sc.cards.length, 'evidence card')} to inspect</span>
+  return lsn(sc, play, 0, body, { html: `<span class="foot-note">${plural(sc.cards.length, 'card')} to check</span>
     <button class="dbtn" id="gmMain" data-act="gmGut" data-v="${g.id}" ${GM.pick ? '' : 'disabled'}>Start investigating ${GI.arrow}</button>` });
 }
 
@@ -106,19 +106,18 @@ function gmCard(g, sc, play, i) {
       <span class="stepchip" title="${esc(step[2])}"><span class="lt" aria-hidden="true">${esc(step[0])}</span><b>${esc(step[1])}</b></span></div>
     <h1 class="lsn-q">${esc(c.title)}</h1>
     <p class="claimref"><span>Checking</span><q lang="${esc(sc.claimLang)}">${esc(sc.claim.replace(/^[“"]|[”"]$/g, ''))}</q></p>
-    <p class="stepq">${ic('compass')} <b>${esc(step[1])}:</b> ${esc(step[2])}</p>
     ${gmArt(sc, c)}
-    ${i === 0 && !answered ? muniSay('Look closely at the card above, then tap each <b>clue</b> to flip it over.', 'sm') : ''}
+    ${i === 0 && !answered ? muniSay('Tap each <b>clue</b> to flip it.', 'sm') : ''}
     <section class="clues" aria-labelledby="h-clues">
       <h2 id="h-clues">Find the clues <span class="cnt" id="clueCnt">${GM.revealed.size}/${c.facts.length}</span></h2>
       <div class="cluegrid">${c.facts.map((f, j) => { const on = GM.revealed.has(j); return `
         <button type="button" class="clue ${on ? 'on' : ''}" data-act="gmClue" data-v="${j}" aria-label="${on ? `Clue ${j + 1}: ${esc(f)}` : `Reveal clue ${j + 1}`}">
-          <span class="clue-in"><span class="front" aria-hidden="true"><span class="clue-ic">${GI.search}</span><b>Clue ${j + 1}</b><small>Tap to reveal</small></span>
+          <span class="clue-in"><span class="front" aria-hidden="true"><span class="clue-ic">${GI.search}</span><b>Clue ${j + 1}</b></span>
           <span class="back" aria-hidden="true">${GI.bulb}<span>${esc(f)}</span></span></span></button>`; }).join('')}</div>
     </section>
     <section class="qbox ${open ? '' : 'locked'}" id="qbox" aria-labelledby="h-q">
-      <h2 id="h-q">What does this card tell you about the claim?</h2>
-      <p class="lockmsg" id="lockMsg" ${open ? 'hidden' : ''}>${GI.lock} Find all the clues to unlock</p>
+      <h2 id="h-q">What does this card show?</h2>
+      <p class="lockmsg" id="lockMsg" ${open ? 'hidden' : ''}>${GI.lock} Flip all the clues first</p>
       <div class="dgrid2" role="radiogroup" aria-labelledby="h-q">${Object.entries(LEANS).map(([k, l], j) =>
         radioTile(k, j, GM.pick === k, `${badge(l.icon, l.tone)}<b>${l.label}</b>`, tileCls(k), !open || !!answered)).join('')}</div>
     </section>`;
@@ -126,10 +125,10 @@ function gmCard(g, sc, play, i) {
   if (answered) {
     const ok = leanOk(c, answered), best = (c.lean || []).map(k => LEANS[k].label).join(' or ');
     foot = { cls: ok ? 'ok' : 'bad', html: `<div class="fb" role="status"><span class="fb-ic">${ok ? GI.check : GI.x}</span><div>
-        <b class="fb-t">${ok ? CHEERS[i % CHEERS.length] : 'Not quite, but good thinking'}</b>${ok ? '' : `<p><b>Better answer:</b> ${esc(best)}</p>`}<p>${esc(c.tip)}</p></div></div>
+        <b class="fb-t">${ok ? CHEERS[i % CHEERS.length] : 'Not quite'}</b>${ok ? '' : `<p><b>Better answer:</b> ${esc(best)}</p>`}<p>${esc(c.tip)}</p></div></div>
       <a class="dbtn ${ok ? 'green' : 'red'}" id="gmMain" href="#/${gmPath(g, next)}">Continue ${GI.arrow}</a>` };
   } else {
-    foot = { html: `${play.opened.length >= 3 ? `<a class="dbtn ghost" href="#/${gmPath(g, 'verdict')}">Skip to verdict</a>` : `<span class="foot-note">${play.opened.length} of ${n} inspected · 3 needed</span>`}
+    foot = { html: `${play.opened.length >= 3 ? `<a class="dbtn ghost" href="#/${gmPath(g, 'verdict')}">Skip to verdict</a>` : `<span class="foot-note">${play.opened.length}/${n} checked · need 3</span>`}
       <button class="dbtn" id="gmMain" data-act="gmCheck" data-v="${g.id}:${c.id}" ${open && GM.pick ? '' : 'disabled'}>Check answer</button>` };
   }
   return lsn(sc, play, 1 + i, body, foot);
@@ -147,7 +146,7 @@ function gmVerdict(g, sc, play) {
   gmFresh(`${g.id}:verdict`, play.draft.verdict);
   const n = sc.cards.length, left = sc.cards.findIndex(c => !play.opened.includes(c.id));
   const body = `
-    <p class="eyebrow">You inspected ${play.opened.length} of ${n} cards</p>
+    <p class="eyebrow">${play.opened.length} of ${n} cards checked</p>
     <h1 class="lsn-q">What’s your verdict?</h1>
     <p class="claimmini" lang="${esc(sc.claimLang)}">${esc(sc.claim)}</p>
     <div class="vtiles" role="radiogroup" aria-label="Verdict">${Object.entries(VERDICTS).map(([k, v], i) =>
@@ -163,7 +162,6 @@ function gmBest(g, sc, play) {
   const body = `
     <p class="eyebrow">Your verdict: ${esc(v.label)}</p>
     <h1 class="lsn-q">Which card is your strongest proof?</h1>
-    <p class="lsn-sub">Pick the one card that best supports <b>${esc(v.label)}</b>.</p>
     <div class="bgrid" role="radiogroup" aria-label="Strongest evidence">${seen.map((c, i) =>
       radioTile(c.id, i, GM.pick === c.id, `${kindIcon(c.kind)}<span class="grow"><b>${esc(c.title)}</b><small>${esc(c.type)} · ${esc(c.step)}</small></span>`, 'bt')).join('')}</div>
     ${gmNotes(g, sc, play)}`;
@@ -178,7 +176,6 @@ function gmWhy(g, sc, play) {
     <p class="eyebrow">Last step</p>
     <h1 class="lsn-q">Why? Say it in one sentence.</h1>
     <div class="sumrow"><span>${vIcon(play.draft.verdict, 'sm')}${esc(v.label)}</span><span>${kindIcon(c.kind)}${esc(c.title)}</span></div>
-    <p class="lsn-sub">Tap a starter or write your own.</p>
     <div class="wb">${STARTERS.map(s => `<button type="button" class="wchip" data-act="gmStarter" data-v="${esc(s)}">${esc(s)}…</button>`).join('')}</div>
     <label class="sr-only" for="gmWhy">Your reason</label>
     <textarea id="gmWhy" class="dta" maxlength="240" placeholder="The official page says classes continue, so…" data-gid="${g.id}">${esc(play.draft.why || '')}</textarea>
@@ -203,7 +200,7 @@ function gmResult(g, sc, play) {
   const body = `${GM.enter ? confetti : ''}
     <div class="res-hero ${right ? 'win' : ''}"><div class="res-muni"><img src="assets/muni.svg" alt="">${right ? `<span class="trophy" aria-hidden="true">${GI.trophy}</span>` : ''}</div>
       <h1 class="lsn-q">${right ? 'Case closed! You cracked it.' : 'Good investigating!'}</h1>
-      <p class="lsn-sub">${right ? 'You checked before you believed.' : 'The evidence points to a different verdict. Here’s what it shows.'}</p></div>
+      <p class="lsn-sub">${right ? 'You checked before you believed.' : 'The evidence says something else. See why below.'}</p></div>
     <section class="res-card" aria-label="Your result">
       <div class="res-claim"><p class="eyebrow">The claim</p><p class="res-claim-t" lang="${esc(sc.claimLang)}">${esc(sc.claim)}</p><span class="stamp st-${sc.answer}">${esc(VERDICTS[sc.answer].label)}</span></div>
       <div class="res-stats">
@@ -220,12 +217,10 @@ function gmResult(g, sc, play) {
     <div class="dcard"><h2>What the evidence shows</h2><p>${esc(sc.explain)}</p>
       ${bestCard ? `<p class="bestline ${bestOk ? 'ok' : ''}">${bestOk ? GI.check : GI.bulb}<span>${bestOk ? `Strong pick: <b>${esc(bestCard.title)}</b>` : `Stronger evidence: <b>${sc.best.map(id => esc(sc.cards.find(c => c.id === id).title)).join(', ')}</b>`}</span></p>` : ''}
       ${play.why ? `<p class="yourwhy"><small>Your reason</small>“${esc(play.why)}”</p>` : ''}</div>
-    <div class="dcard"><h2>Your cards <span class="cnt">${good}/${checked.length} right</span></h2><p class="tiny muted" style="margin:-4px 0 6px">Tap a card to see its clues again.</p>${seen.map(cardRow).join('')}</div>
+    <div class="dcard"><h2>Your cards <span class="cnt">${good}/${checked.length} right</span></h2>${seen.map(cardRow).join('')}</div>
     <div class="res-grid">
-      <div class="dcard"><h2>T.A.N.O.N.G. badges</h2><div class="badges">${TANONG.map(([l, nm], i) => `<div class="tbadge ${steps.has(nm) ? 'on' : ''}" style="--i:${i}"><span class="coin" aria-hidden="true">${l}</span><small>${nm}</small><span class="sr-only">${steps.has(nm) ? 'earned' : 'not used'}</span></div>`).join('')}</div>
-        <p class="tiny muted" style="margin:12px 0 0">You earn a badge for each step your cards practiced. Govern = making your final verdict.</p></div>
-      <div class="dcard"><h2>Class so far</h2>${Object.entries(VERDICTS).map(([k, v]) => `<div class="vbar v-${k}"><span class="lbl">${vIcon(k, 'sm')}${v.label}</span><span class="track"><span class="fill" style="width:${done.length ? dist[k] / done.length * 100 : 0}%"></span></span><b>${dist[k]}</b></div>`).join('')}
-        <p class="tiny muted" style="margin:8px 0 0">${plural(done.length, 'answer')} on this device.</p></div>
+      <div class="dcard"><h2>T.A.N.O.N.G. badges</h2><div class="badges">${TANONG.map(([l, nm], i) => `<div class="tbadge ${steps.has(nm) ? 'on' : ''}" style="--i:${i}"><span class="coin" aria-hidden="true">${l}</span><small>${nm}</small><span class="sr-only">${steps.has(nm) ? 'earned' : 'not used'}</span></div>`).join('')}</div></div>
+      <div class="dcard"><h2>Class so far</h2>${Object.entries(VERDICTS).map(([k, v]) => `<div class="vbar v-${k}"><span class="lbl">${vIcon(k, 'sm')}${v.label}</span><span class="track"><span class="fill" style="width:${done.length ? dist[k] / done.length * 100 : 0}%"></span></span><b>${dist[k]}</b></div>`).join('')}</div>
     </div>
     <div class="dcard talk">${badge('message-circle', 'yellow')}<div><b>Talk about it</b><p>${esc(sc.discuss)}</p></div></div>`;
   return lsn(sc, play, sc.cards.length + 4, body, { html: `${g.open ? `<button class="dbtn ghost" data-act="gmReplay" data-v="${g.id}">${ic('rotate-ccw')} Play again</button>` : '<span></span>'}
