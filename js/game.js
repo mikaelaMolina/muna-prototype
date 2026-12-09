@@ -19,7 +19,6 @@ const GUTS = {
 const HOWTO = [['search', 'blue', 'Find the clues'], ['list-checks', 'green', 'Check each card'], ['shield-check', 'orange', 'Make your verdict']];
 const STARTERS = ['The official source says', 'The date shows', 'There is no proof that', 'It was taken out of context because', 'More than one source agrees that'];
 const CHEERS = ['Nice work!', 'Sharp eyes!', 'You got it!', 'Great checking!', 'Detective mode!'];
-const VCOLOR = { supported: 'var(--d-green)', unverified: 'var(--d-blue)', misleading: 'var(--d-orange)' };
 
 /* Screen-only state: which clues are flipped and which tile is picked. Reset when the screen changes. */
 const GM = { key: '', pick: '', revealed: new Set(), enter: true, pct: 0 };
@@ -74,7 +73,7 @@ function gmIntro(g, sc, play) {
   gmFresh(`${g.id}:intro`, play.gut);
   const body = `
     ${muniSay('A new message just landed in your group chat. Let’s check it <b>before</b> we believe it!')}
-    <ol class="howto" aria-label="How to play">${HOWTO.map(([icn, tone, t], i) => `<li>${badge(icn, tone)}<span><small>Step ${i + 1}</small>${t}</span></li>`).join('')}</ol>
+    <ol class="howto" aria-label="How to play">${HOWTO.map(([icn, tone, t], i) => `<li><span class="howto-n" aria-hidden="true">${i + 1}</span>${ic(icn)}<span>${t}</span></li>`).join('')}</ol>
     <div class="phonechat">
       <div class="pc-h">${av('G10', '#7C5CFC')}<div><b>Class group chat</b><small>${esc(sc.from)}</small></div></div>
       <div class="pc-body"><div class="pc-msg">
@@ -103,16 +102,18 @@ function gmCard(g, sc, play, i) {
   const open = GM.revealed.size >= c.facts.length, next = i + 1 < n ? `card/${i + 1}` : 'verdict';
   const tileCls = k => !answered ? '' : k === answered ? (leanOk(c, k) ? 'ok' : 'bad') : leanOk(c, k) ? 'ans' : '';
   const body = `
-    <div class="stepchip"><span class="lt" aria-hidden="true">${esc(step[0])}</span><span><b>${esc(step[1])}</b> · ${esc(step[2])}</span></div>
-    <p class="eyebrow">Card ${i + 1} of ${n} · ${esc(c.type)}</p>
+    <div class="cardhead"><p class="eyebrow">Card ${i + 1} of ${n} · ${esc(c.type)}</p>
+      <span class="stepchip" title="${esc(step[2])}"><span class="lt" aria-hidden="true">${esc(step[0])}</span><b>${esc(step[1])}</b></span></div>
     <h1 class="lsn-q">${esc(c.title)}</h1>
+    <p class="claimref"><span>Checking</span><q lang="${esc(sc.claimLang)}">${esc(sc.claim.replace(/^[“"]|[”"]$/g, ''))}</q></p>
+    <p class="stepq">${ic('compass')} <b>${esc(step[1])}:</b> ${esc(step[2])}</p>
     ${gmArt(sc, c)}
-    ${i === 0 && !answered ? muniSay('Look closely at the card, then tap each <b>blue clue</b> to flip it over.', 'sm') : ''}
+    ${i === 0 && !answered ? muniSay('Look closely at the card above, then tap each <b>clue</b> to flip it over.', 'sm') : ''}
     <section class="clues" aria-labelledby="h-clues">
       <h2 id="h-clues">Find the clues <span class="cnt" id="clueCnt">${GM.revealed.size}/${c.facts.length}</span></h2>
       <div class="cluegrid">${c.facts.map((f, j) => { const on = GM.revealed.has(j); return `
         <button type="button" class="clue ${on ? 'on' : ''}" data-act="gmClue" data-v="${j}" aria-label="${on ? `Clue ${j + 1}: ${esc(f)}` : `Reveal clue ${j + 1}`}">
-          <span class="clue-in"><span class="front" aria-hidden="true">${GI.search}<b>Clue ${j + 1}</b><small>Tap to reveal</small></span>
+          <span class="clue-in"><span class="front" aria-hidden="true"><span class="clue-ic">${GI.search}</span><b>Clue ${j + 1}</b><small>Tap to reveal</small></span>
           <span class="back" aria-hidden="true">${GI.bulb}<span>${esc(f)}</span></span></span></button>`; }).join('')}</div>
     </section>
     <section class="qbox ${open ? '' : 'locked'}" id="qbox" aria-labelledby="h-q">
@@ -126,10 +127,10 @@ function gmCard(g, sc, play, i) {
     const ok = leanOk(c, answered), best = (c.lean || []).map(k => LEANS[k].label).join(' or ');
     foot = { cls: ok ? 'ok' : 'bad', html: `<div class="fb" role="status"><span class="fb-ic">${ok ? GI.check : GI.x}</span><div>
         <b class="fb-t">${ok ? CHEERS[i % CHEERS.length] : 'Not quite, but good thinking'}</b>${ok ? '' : `<p><b>Better answer:</b> ${esc(best)}</p>`}<p>${esc(c.tip)}</p></div></div>
-      <a class="dbtn ${ok ? '' : 'red'}" id="gmMain" href="#/${gmPath(g, next)}">Continue</a>` };
+      <a class="dbtn ${ok ? 'green' : 'red'}" id="gmMain" href="#/${gmPath(g, next)}">Continue ${GI.arrow}</a>` };
   } else {
     foot = { html: `${play.opened.length >= 3 ? `<a class="dbtn ghost" href="#/${gmPath(g, 'verdict')}">Skip to verdict</a>` : `<span class="foot-note">${play.opened.length} of ${n} inspected · 3 needed</span>`}
-      <button class="dbtn" id="gmMain" data-act="gmCheck" data-v="${g.id}:${c.id}" ${open && GM.pick ? '' : 'disabled'}>Check</button>` };
+      <button class="dbtn" id="gmMain" data-act="gmCheck" data-v="${g.id}:${c.id}" ${open && GM.pick ? '' : 'disabled'}>Check answer</button>` };
   }
   return lsn(sc, play, 1 + i, body, foot);
 }
@@ -194,32 +195,39 @@ function gmResult(g, sc, play) {
   const steps = new Set(seen.map(c => c.step)); steps.add('Govern');
   const done = g.plays.filter(x => x.verdict), dist = Object.fromEntries(Object.keys(VERDICTS).map(k => [k, done.filter(x => x.verdict === k).length]));
   const gut = GUTS[play.gut], bestCard = sc.cards.find(c => c.id === play.best);
-  const confetti = right ? `<div class="confetti" aria-hidden="true">${Array.from({ length: 36 }, (_, i) =>
-    `<i style="--x:${(i * 37) % 100}%;--d:${(i % 9) * 0.12}s;--c:${['#58CC02', '#1CB0F6', '#FFC800', '#FF4B4B', '#A560E8', '#FF9600'][i % 6]};--r:${(i * 53) % 360}deg"></i>`).join('')}</div>` : '';
+  const confetti = right ? `<div class="confetti" aria-hidden="true">${Array.from({ length: 40 }, (_, i) =>
+    `<i style="--x:${(i * 37) % 100}%;--d:${(i % 9) * 0.12}s;--c:${['#E8594F', '#F7D449', '#4F97CC', '#34B26A', '#1B1F3B', '#F4958D'][i % 6]};--r:${(i * 53) % 360}deg"></i>`).join('')}</div>` : '';
+  const cardRow = c => { const k = play.checks[c.id], ok = k && leanOk(c, k); return `
+      <button type="button" class="crow" data-act="gmPeek" data-v="${g.id}:${c.id}">${kindIcon(c.kind)}<span class="grow"><b>${esc(c.title)}</b><small>${k ? `You said: ${esc(LEANS[k].label)}` : 'Inspected'}</small></span>
+      <span class="mark ${!k ? 'n' : ok ? 'ok' : 'bad'}">${!k ? '' : ok ? GI.check : GI.x}<span class="sr-only">${!k ? '' : ok ? 'correct' : 'not quite'}</span></span></button>`; };
   const body = `${GM.enter ? confetti : ''}
-    <div class="res-hero">${right ? `<span class="trophy" aria-hidden="true">${GI.trophy}</span>` : ''}<img src="assets/muni.svg" alt=""><h1 class="lsn-q">${right ? 'Case closed! You cracked it.' : 'Good investigating!'}</h1>
+    <div class="res-hero ${right ? 'win' : ''}"><div class="res-muni"><img src="assets/muni.svg" alt="">${right ? `<span class="trophy" aria-hidden="true">${GI.trophy}</span>` : ''}</div>
+      <h1 class="lsn-q">${right ? 'Case closed! You cracked it.' : 'Good investigating!'}</h1>
       <p class="lsn-sub">${right ? 'You checked before you believed.' : 'The evidence points to a different verdict. Here’s what it shows.'}</p></div>
-    <div class="res-claim"><p lang="${esc(sc.claimLang)}">${esc(sc.claim)}</p><span class="stamp st-${sc.answer}">${esc(VERDICTS[sc.answer].label)}</span></div>
-    <div class="res-stats">
-      <div class="rs y"><span class="rs-h">Points</span><b>${GI.bolt} ${s.total}</b></div>
-      <div class="rs ${right ? 'g' : 'r'}"><span class="rs-h">Verdict</span><b>${right ? GI.check : GI.x} ${esc(VERDICTS[play.verdict].label)}</b></div>
-      <div class="rs b"><span class="rs-h">Card checks</span><b>${GI.search} ${good}/${checked.length}</b></div>
-    </div>
-    <p class="tiny muted center">Verdict +${s.verdictPts} · Best evidence +${s.bestPts} · Cards inspected +${s.cardPts}</p>
+    <section class="res-card" aria-label="Your result">
+      <div class="res-claim"><p class="eyebrow">The claim</p><p class="res-claim-t" lang="${esc(sc.claimLang)}">${esc(sc.claim)}</p><span class="stamp st-${sc.answer}">${esc(VERDICTS[sc.answer].label)}</span></div>
+      <div class="res-stats">
+        <div class="rs y"><span class="rs-ic">${GI.bolt}</span><b>${s.total}</b><span class="rs-h">points</span></div>
+        <div class="rs ${right ? 'g' : 'r'}"><span class="rs-ic">${right ? GI.check : GI.x}</span><b>${esc(VERDICTS[play.verdict].label)}</b><span class="rs-h">your verdict</span></div>
+        <div class="rs b"><span class="rs-ic">${GI.search}</span><b>${good}/${checked.length}</b><span class="rs-h">cards right</span></div>
+      </div>
+      <ul class="res-break" aria-label="How your points add up">
+        <li class="${s.verdictPts ? 'on' : ''}">Verdict <b>+${s.verdictPts}</b></li><li class="${s.bestPts ? 'on' : ''}">Best evidence <b>+${s.bestPts}</b></li><li class="${s.cardPts ? 'on' : ''}">Cards inspected <b>+${s.cardPts}</b></li></ul>
+    </section>
     ${gut ? `<div class="dcard journey"><span class="jstep">${badge(gut.icon, gut.tone)}<span><small>You first felt</small><b>${esc(gut.label)}</b></span></span>
       <span class="jarrow" aria-hidden="true">${GI.arrow}</span>
       <span class="jstep">${vIcon(play.verdict)}<span><small>After checking</small><b>${esc(VERDICTS[play.verdict].label)}</b></span></span></div>` : ''}
     <div class="dcard"><h2>What the evidence shows</h2><p>${esc(sc.explain)}</p>
       ${bestCard ? `<p class="bestline ${bestOk ? 'ok' : ''}">${bestOk ? GI.check : GI.bulb}<span>${bestOk ? `Strong pick: <b>${esc(bestCard.title)}</b>` : `Stronger evidence: <b>${sc.best.map(id => esc(sc.cards.find(c => c.id === id).title)).join(', ')}</b>`}</span></p>` : ''}
-      ${play.why ? `<p class="yourwhy">“${esc(play.why)}”</p>` : ''}</div>
-    <div class="dcard"><h2>Your cards</h2>${seen.map(c => { const k = play.checks[c.id]; return `
-      <button type="button" class="crow" data-act="gmPeek" data-v="${g.id}:${c.id}">${kindIcon(c.kind)}<span class="grow"><b>${esc(c.title)}</b><small>${k ? `You said: ${esc(LEANS[k].label)}` : 'Inspected'}</small></span>
-      <span class="mark ${!k ? 'n' : leanOk(c, k) ? 'ok' : 'bad'}">${!k ? '' : leanOk(c, k) ? GI.check : GI.x}<span class="sr-only">${!k ? '' : leanOk(c, k) ? 'correct' : 'not quite'}</span></span></button>`; }).join('')}</div>
-    <div class="dcard"><h2>T.A.N.O.N.G. badges</h2><div class="badges">${TANONG.map(([l, nm], i) => `<div class="tbadge ${steps.has(nm) ? 'on' : ''}" style="--i:${i}"><span class="coin" aria-hidden="true">${l}</span><small>${nm}</small><span class="sr-only">${steps.has(nm) ? 'earned' : 'not used'}</span></div>`).join('')}</div>
-      <p class="tiny muted" style="margin:10px 0 0">Govern = making your final verdict.</p></div>
-    <div class="dcard"><h2>Class so far</h2>${Object.entries(VERDICTS).map(([k, v]) => `<div class="vbar"><span class="lbl">${vIcon(k, 'sm')}${v.label}</span><span class="track"><span class="fill" style="background:${VCOLOR[k]};width:${done.length ? dist[k] / done.length * 100 : 0}%"></span></span><b>${dist[k]}</b></div>`).join('')}
-      <p class="tiny muted" style="margin:6px 0 0">${plural(done.length, 'answer')} on this device.</p></div>
-    <div class="dcard talk"><b>Talk about it:</b> ${esc(sc.discuss)}</div>`;
+      ${play.why ? `<p class="yourwhy"><small>Your reason</small>“${esc(play.why)}”</p>` : ''}</div>
+    <div class="dcard"><h2>Your cards <span class="cnt">${good}/${checked.length} right</span></h2><p class="tiny muted" style="margin:-4px 0 6px">Tap a card to see its clues again.</p>${seen.map(cardRow).join('')}</div>
+    <div class="res-grid">
+      <div class="dcard"><h2>T.A.N.O.N.G. badges</h2><div class="badges">${TANONG.map(([l, nm], i) => `<div class="tbadge ${steps.has(nm) ? 'on' : ''}" style="--i:${i}"><span class="coin" aria-hidden="true">${l}</span><small>${nm}</small><span class="sr-only">${steps.has(nm) ? 'earned' : 'not used'}</span></div>`).join('')}</div>
+        <p class="tiny muted" style="margin:12px 0 0">You earn a badge for each step your cards practiced. Govern = making your final verdict.</p></div>
+      <div class="dcard"><h2>Class so far</h2>${Object.entries(VERDICTS).map(([k, v]) => `<div class="vbar v-${k}"><span class="lbl">${vIcon(k, 'sm')}${v.label}</span><span class="track"><span class="fill" style="width:${done.length ? dist[k] / done.length * 100 : 0}%"></span></span><b>${dist[k]}</b></div>`).join('')}
+        <p class="tiny muted" style="margin:8px 0 0">${plural(done.length, 'answer')} on this device.</p></div>
+    </div>
+    <div class="dcard talk">${badge('message-circle', 'yellow')}<div><b>Talk about it</b><p>${esc(sc.discuss)}</p></div></div>`;
   return lsn(sc, play, sc.cards.length + 4, body, { html: `${g.open ? `<button class="dbtn ghost" data-act="gmReplay" data-v="${g.id}">${ic('rotate-ccw')} Play again</button>` : '<span></span>'}
     <a class="dbtn" id="gmMain" href="#/student">${GI.check} Done</a>` });
 }

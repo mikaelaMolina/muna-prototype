@@ -223,9 +223,9 @@ addRoute('settings', {
     <h2 style="margin-top:28px">Your saved work</h2>
     <p class="small muted">Everything is saved in this browser only (${kb} KB).</p>
     <div class="bigstats">
-      <div class="bigstat" style="background:var(--blush)"><b>${DB.classes.length}</b><span>classes</span></div>
-      <div class="bigstat" style="background:var(--skybg)"><b>${DB.students.length}</b><span>students</span></div>
-      <div class="bigstat" style="background:var(--cream)"><b>${DB.submissions.length}</b><span>submissions</span></div>
+      ${bigStat(DB.classes.length, 'classes', 'school', 'coral')}
+      ${bigStat(DB.students.length, 'students', 'users', 'blue')}
+      ${bigStat(DB.submissions.length, 'submissions', 'file-text', 'yellow')}
     </div>
     <section class="card">
       <h2>Move to another device</h2>

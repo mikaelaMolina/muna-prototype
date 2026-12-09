@@ -103,9 +103,9 @@ addRoute('teacher', {
     <div class="pagehead"><div><p class="eyebrow">${esc(DB.teacher.school || 'Teacher')}</p><h1>Magandang araw, ${esc(DB.teacher.name)}</h1></div>
       <button class="btn coral" data-act="newClassDlg" data-tour="new-class">+ New class</button></div>
     ${DB.classes.length ? `<div class="bigstats">
-      <a class="bigstat ${pending.length ? 'hot' : 'calm'}" href="#/teacher/inbox" style="text-decoration:none"><b>${pending.length}</b><span>to review</span></a>
-      <div class="bigstat" style="background:var(--skybg)"><b>${students}</b><span>students</span></div>
-      <div class="bigstat" style="background:var(--cream)"><b>${avg ? fmtDur(avg) : '–'}</b><span>average review time</span></div>
+      ${bigStat(pending.length, 'to review', 'clipboard-check', 'coral', { hot: pending.length > 0, href: '#/teacher/inbox' })}
+      ${bigStat(students, 'students', 'users', 'blue')}
+      ${bigStat(avg ? fmtDur(avg) : '–', 'average review time', 'timer', 'yellow')}
     </div>` : ''}
     ${pending.length ? `<section aria-labelledby="h-rev" style="margin-bottom:28px"><div class="row between"><h2 id="h-rev">Up next</h2>${pending.length > 3 ? '<a class="linkbtn" href="#/teacher/inbox">See all</a>' : ''}</div>
       <ul class="list">${pending.slice(0, 3).map(reviewItem).join('')}</ul></section>` : ''}
@@ -303,19 +303,25 @@ FORM.saveGrading = (fd, form) => {
 
 function classGames(c) {
   const games = DB.games.filter(g => g.classId === c.id).sort((a, b) => b.createdAt - a.createdAt);
+  const live = games.filter(g => g.open);
+  const round = g => { const s = scenarioById(g.scenarioId), n = g.plays.filter(p => p.verdict).length; return `<li><a class="item" href="#/teacher/game/${g.id}">${kindIcon(s?.icon)}
+    <span class="grow"><b>${esc(s ? s.title : 'Scenario')}</b><span class="meta">${plural(n, 'answer')} · ${esc(fmtWhen(g.createdAt))}</span></span>
+    ${g.open ? `<span class="chip g"><i class="pulse" aria-hidden="true"></i>Live · ${esc(g.code)}</span>` : '<span class="chip n">Closed</span>'}<span class="go" aria-hidden="true">›</span></a></li>`; };
   return `
-    <div class="grid2">
-      <section aria-labelledby="h-lib">
-        <h2 id="h-lib">Start a round <span class="chip n">~10 min</span></h2>
-        <ul class="list">${SCENARIOS.map(s => `<li class="item"><span class="grow"><b>${esc(s.title)}</b><span class="meta">${esc(s.tags[0])}</span></span>
-          <button class="btn coral sm" data-act="startGame" data-v="${c.id}:${s.id}">Start</button></li>`).join('')}</ul>
-      </section>
-      <section aria-labelledby="h-rounds">
-        <h2 id="h-rounds">Past rounds</h2>
-        ${games.length ? `<ul class="list">${games.map(g => { const s = scenarioById(g.scenarioId); return `<li><a class="item" href="#/teacher/game/${g.id}"><span class="grow"><b>${esc(s ? s.title : 'Scenario')}</b><span class="meta">${plural(g.plays.filter(p => p.verdict).length, 'answer')}</span></span>
-          ${g.open ? `<span class="codechip">${esc(g.code)}</span>` : '<span class="chip n">Closed</span>'}<span class="go" aria-hidden="true">›</span></a></li>`; }).join('')}</ul>` : '<div class="empty small">No rounds yet.</div>'}
-      </section>
-    </div>`;
+    ${live.length ? `<section aria-labelledby="h-live" class="gm-sec"><h2 id="h-live">Running now</h2><ul class="list">${live.map(round).join('')}</ul></section>` : ''}
+    <section aria-labelledby="h-lib" class="gm-sec">
+      <div class="sec-head"><h2 id="h-lib">Start a round</h2><p class="muted small">Students check a real-looking claim, card by card, then give a verdict. About 10 minutes.</p></div>
+      <div class="scgrid">${SCENARIOS.map(s => `<article class="sccard">
+        <div class="sc-top">${kindIcon(s.icon)}<div class="grow"><h3>${esc(s.title)}</h3><p class="sc-meta">${ic('layers')} ${plural(s.cards.length, 'card')} <span aria-hidden="true">·</span> ${ic('clock')} ${s.minutes} min</p></div></div>
+        <p class="sc-claim" lang="${esc(s.claimLang)}">${esc(s.claim)}</p>
+        <div class="sc-tags">${s.practice ? '<span class="chip y">Practice</span>' : '<span class="chip s">Real facts</span>'}${s.tags.slice(0, 2).map(t => `<span class="chip n">${esc(t)}</span>`).join('')}</div>
+        <button class="btn coral block" data-act="startGame" data-v="${c.id}:${s.id}">${ic('play')} Start round</button>
+      </article>`).join('')}</div>
+    </section>
+    <section aria-labelledby="h-rounds" class="gm-sec">
+      <h2 id="h-rounds">Past rounds</h2>
+      ${games.some(g => !g.open) ? `<ul class="list">${games.filter(g => !g.open).map(round).join('')}</ul>` : `<div class="empty small">${badge('gamepad-2', 'gray', 'big')}Closed rounds will show up here.</div>`}
+    </section>`;
 }
 ACT.startGame = v => {
   const [cid, sid] = v.split(':');
@@ -450,9 +456,9 @@ addRoute('teacher/assign/:aid', {
     <div class="chips"><span class="chip">${ic(RULES[a.rule].icon)} ${RULES[a.rule].label}</span><span class="chip y">Due ${esc(fmtDue(a.due))}</span>
       <span class="chip s">${esc(a.points)} points · ${esc(comp ? comp.name : '–')}</span>${a.setupMs ? `<span class="chip n">${ic('timer')} set up in ${fmtDur(a.setupMs)}</span>` : ''}</div>
     <div class="bigstats">
-      <div class="bigstat ${counts.submitted + counts.answered + counts.replied ? 'hot' : 'calm'}"><b>${counts.submitted + counts.answered + counts.replied}</b><span>to review</span></div>
-      <div class="bigstat" style="background:var(--okbg)"><b>${counts.accepted}</b><span>accepted</span></div>
-      <div class="bigstat calm"><b>${rows.filter(r => !r.sub || r.sub.status === 'draft').length}</b><span>not in yet</span></div>
+      ${bigStat(counts.submitted + counts.answered + counts.replied, 'to review', 'clipboard-check', 'coral', { hot: counts.submitted + counts.answered + counts.replied > 0 })}
+      ${bigStat(counts.accepted, 'accepted', 'circle-check', 'green')}
+      ${bigStat(rows.filter(r => !r.sub || r.sub.status === 'draft').length, 'not in yet', 'clock', 'gray')}
     </div>
     <h2>Students</h2>
     ${rows.length ? `<ul class="list">${rows.map(({ s, sub }) => {
@@ -677,37 +683,66 @@ addRoute('teacher/game/:gid', {
   crumbs: p => { const g = gameById(p.gid), c = g && classById(g.classId); return tCrumb(classCrumb(c), c ? `<a href="#/teacher/class/${c.id}/games">Evidence Games</a>` : ''); },
   render(p) {
     const g = gameById(p.gid); if (!g) return notFound('Game round');
-    const sc = scenarioById(g.scenarioId), c = classById(g.classId), done = g.plays.filter(x => x.verdict);
+    const sc = scenarioById(g.scenarioId), c = classById(g.classId), done = g.plays.filter(x => x.verdict), playing = g.plays.length - done.length;
     const dist = Object.fromEntries(Object.keys(VERDICTS).map(k => [k, done.filter(x => x.verdict === k).length]));
     const stepUse = STEP_KEYS.map(st => st === 'Govern' ? done.length : done.filter(pl => pl.opened.some(id => (sc.cards.find(cd => cd.id === id) || {}).step === st)).length);
     const avg = done.length ? Math.round(done.reduce((s, x) => s + scoreGamePlay(sc, x).total, 0) / done.length) : 0;
+    const pct = n => done.length ? Math.round(n / done.length * 100) : 0;
     return `
-    <div class="row between wrap"><div><p class="eyebrow">Evidence Game · ${esc(c.name)}</p><h1>${esc(sc.title)}</h1></div>
-      <div class="center">${g.open ? `<span class="tiny muted">Room code</span><br><span class="bigcode">${esc(g.code)}</span>` : '<span class="chip n">Round closed</span>'}</div></div>
-    <div class="claim"><p class="eyebrow">The claim</p><p class="text" lang="${esc(sc.claimLang)}">${esc(sc.claim)}</p>${sc.claimLang !== 'en' ? `<p class="small" style="margin:6px 0 0;opacity:.85">${esc(sc.claimEn)}</p>` : `<p class="small" style="margin:6px 0 0;opacity:.85">${esc(sc.claimEn)}</p>`}</div>
+    <div class="pagehead"><div><p class="eyebrow">Evidence Game · ${esc(c.name)}</p><h1>${esc(sc.title)}</h1>
+      <p class="sub">${g.open ? '<span class="chip g"><i class="pulse" aria-hidden="true"></i>Live</span>' : '<span class="chip n">Closed</span>'} Started ${esc(fmtWhen(g.createdAt))}</p></div>
+      <div class="row wrap"><button class="btn ghost sm" data-act="refreshGame">${ic('refresh-cw')} Refresh</button>
+        ${g.open ? `<button class="btn sm" data-act="presentGame" data-v="${g.id}">${ic('maximize-2')} Show on board</button>` : ''}</div></div>
+    <div class="gb-hero">
+      <div class="gb-claim"><p class="eyebrow">The claim</p><p class="gb-text" lang="${esc(sc.claimLang)}">${esc(sc.claim)}</p>
+        <p class="gb-en">${esc(sc.claimEn)}</p><p class="gb-from">${ic('forward')} ${esc(sc.from)}</p></div>
+      ${g.open ? `<div class="gb-code"><span class="gb-code-h">Room code</span><span class="gb-digits" aria-label="Room code ${esc(g.code.split('').join(' '))}">${g.code.split('').map(d => `<b>${esc(d)}</b>`).join('')}</span>
+        <span class="gb-code-s">Students open <b>Evidence Game</b> and type this code.</span></div>`
+        : `<div class="gb-code closed">${badge('lock', 'gray', 'lg')}<span class="gb-code-s"><b>This round is closed.</b> Students can’t join or change answers.</span></div>`}
+    </div>
+    <div class="bigstats">
+      ${bigStat(done.length, done.length === 1 ? 'student answered' : 'students answered', 'user-check', 'green')}
+      ${bigStat(playing, 'still playing', 'gamepad-2', 'blue')}
+      ${bigStat(done.length ? `${avg}<small>/100</small>` : '–', 'average points', 'zap', 'yellow')}
+    </div>
     <div class="cols">
       <div>
-        <section class="card" aria-labelledby="h-res"><div class="row between"><h2 id="h-res">Class results</h2><button class="btn ghost sm" data-act="refreshGame">Refresh</button></div>
-          <p class="small muted">${plural(done.length, 'student')} answered${g.plays.length > done.length ? ` · ${g.plays.length - done.length} playing` : ''}${done.length ? ` · avg ${avg}/100` : ''}</p>
-          ${Object.entries(VERDICTS).map(([k, v]) => `<div class="vbar"><span class="lbl">${vIcon(k, 'sm')} ${v.label}</span><span class="track"><span class="fill" style="width:${done.length ? dist[k] / done.length * 100 : 0}%"></span></span><b>${dist[k]}</b></div>`).join('')}
-          <h3 style="margin-top:16px">T.A.N.O.N.G. steps used</h3>
-          ${STEP_KEYS.map((st, i) => `<div class="vbar"><span class="lbl">${TANONG[i][0]} · ${st}</span><span class="track"><span class="fill" style="background:var(--yellow);width:${done.length ? stepUse[i] / done.length * 100 : 0}%"></span></span><b>${stepUse[i]}</b></div>`).join('')}
+        <section class="card" aria-labelledby="h-res"><h2 id="h-res">Class verdicts</h2>
+          ${done.length ? Object.entries(VERDICTS).map(([k, v]) => `<div class="vrow v-${k}">${vIcon(k)}<span class="vrow-l"><b>${v.label}</b><span class="track"><span class="fill" style="width:${pct(dist[k])}%"></span></span></span><span class="vrow-n"><b>${dist[k]}</b><small>${pct(dist[k])}%</small></span></div>`).join('')
+            : `<div class="empty small">${badge('clock', 'blue', 'big')}Waiting for the first verdict.${g.open ? ` Room code <b>${esc(g.code)}</b>.` : ''}</div>`}
         </section>
-        <section class="card" aria-labelledby="h-pl"><h2 id="h-pl">Answers</h2>
-          ${done.length ? `<div class="tablewrap"><table class="wrapcells"><thead><tr><th scope="col">Student</th><th scope="col">Verdict</th><th scope="col">Best evidence</th><th scope="col" class="num">Points</th></tr></thead><tbody>
-            ${done.map(pl => { const st = studentById(pl.studentId); const best = sc.cards.find(x => x.id === pl.best); return `<tr><th scope="row">${esc(st ? st.name : 'Student')}</th><td>${vIcon(pl.verdict, 'sm')} ${VERDICTS[pl.verdict].label}</td><td>${esc(best ? best.title : '–')}</td><td class="num">${scoreGamePlay(sc, pl).total}</td></tr>${pl.why ? `<tr><td colspan="4" class="tiny muted" style="white-space:normal">“${esc(pl.why)}”</td></tr>` : ''}`; }).join('')}
-          </tbody></table></div>` : `<div class="empty small">Waiting for answers. Room code <b>${esc(g.code)}</b></div>`}
+        <section class="card" aria-labelledby="h-steps"><h2 id="h-steps">T.A.N.O.N.G. steps used</h2>
+          <p class="small muted">How many students opened a card that practices each step.</p>
+          <ol class="steprows">${STEP_KEYS.map((st, i) => `<li><span class="coin sm" aria-hidden="true">${TANONG[i][0]}</span><span class="sr-name"><b>${st}</b><small>${esc(TANONG[i][2])}</small></span><span class="track"><span class="fill" style="width:${pct(stepUse[i])}%"></span></span><b class="sr-n">${stepUse[i]}</b></li>`).join('')}</ol>
+        </section>
+        <section class="card" aria-labelledby="h-pl"><h2 id="h-pl">Answers ${done.length ? `<span class="chip n">${done.length}</span>` : ''}</h2>
+          ${done.length ? `<ul class="anslist">${done.map(pl => { const st = studentById(pl.studentId), best = sc.cards.find(x => x.id === pl.best); return `<li class="gans">
+            <span class="avatar" aria-hidden="true">${esc(initials(st ? st.name : 'S'))}</span>
+            <div class="grow"><div class="gans-top"><b>${esc(st ? st.name : 'Student')}</b><span class="vpill v-${pl.verdict}">${ic(VERDICTS[pl.verdict].icon)}${VERDICTS[pl.verdict].label}</span></div>
+              <p class="gans-best">Strongest card: <b>${esc(best ? best.title : '–')}</b></p>
+              ${pl.why ? `<p class="gans-why">“${esc(pl.why)}”</p>` : ''}</div>
+            <span class="gans-pts"><b>${scoreGamePlay(sc, pl).total}</b><small>pts</small></span></li>`; }).join('')}</ul>`
+          : `<div class="empty small">Answers appear here as students finish.</div>`}
         </section>
       </div>
       <div class="sticky">
-        <section class="card cream"><details><summary><b>Answer key</b> <span class="tiny muted">(tap to show)</span></summary><div style="margin-top:10px"><p class="small"><b>${vIcon(sc.answer, 'sm')} ${VERDICTS[sc.answer].label}.</b> ${esc(sc.explain)}</p>
-          <p class="small"><b>Strongest cards:</b> ${sc.best.map(id => esc(sc.cards.find(x => x.id === id).title)).join(', ')}</p></div></details></section>
-        <section class="card"><h2>Discuss</h2><p class="small">${esc(sc.discuss)}</p></section>
-        ${g.open ? `<button class="btn danger block" data-act="closeGame" data-v="${g.id}">Close round</button>` : `<button class="btn ghost block" data-act="reopenGame" data-v="${g.id}">Reopen round</button>`}
+        <details class="card keycard"><summary>${badge('key-round', 'yellow')}<span class="grow"><b>Answer key</b><small>Hidden so you can show this screen</small></span>${ic('chevron-down', 'chev')}</summary>
+          <div class="key-in"><p class="key-v">${vIcon(sc.answer, 'sm')} <b>${VERDICTS[sc.answer].label}</b></p><p class="small">${esc(sc.explain)}</p>
+          <p class="small" style="margin:0"><b>Strongest cards:</b> ${sc.best.map(id => esc(sc.cards.find(x => x.id === id).title)).join(', ')}</p></div></details>
+        <section class="card cream discuss">${badge('message-circle', 'yellow')}<div><h2>Discuss together</h2><p class="small" style="margin:0">${esc(sc.discuss)}</p></div></section>
+        ${g.open ? `<button class="btn danger block" data-act="closeGame" data-v="${g.id}">${ic('lock')} Close round</button>` : `<button class="btn ghost block" data-act="reopenGame" data-v="${g.id}">${ic('rotate-ccw')} Reopen round</button>`}
       </div>
     </div>`;
   }
 });
+ACT.presentGame = gid => {
+  const g = gameById(gid), sc = scenarioById(g.scenarioId);
+  openDialog(`<div class="present"><button class="iconbtn x" data-act="closeDlg" aria-label="Close">${ic('x')}</button>
+    <img src="assets/muni.svg" alt="" class="present-muni"><p class="eyebrow">Evidence Game</p><h2>Is this true?</h2>
+    <p class="present-claim" lang="${esc(sc.claimLang)}">${esc(sc.claim)}</p>
+    <p class="present-how">Open <b>Evidence Game</b> in Muna and type the room code</p>
+    <div class="gb-digits big" aria-label="Room code ${esc(g.code.split('').join(' '))}">${g.code.split('').map(d => `<b>${esc(d)}</b>`).join('')}</div></div>`, { wide: true });
+};
 Object.assign(ACT, {
   refreshGame: () => { loadDB(); refresh(); },
   closeGame: gid => { const g = gameById(gid); g.open = false; touch(g); saveDB(); refresh(); },

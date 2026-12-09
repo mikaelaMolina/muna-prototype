@@ -38,6 +38,12 @@ function download(filename, text, type = 'application/json') {
 }
 const csvCell = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 
+/** Dashboard stat tile: icon, big number, label. "hot" fills it with coral to pull the eye; use it only for what needs action. */
+const bigStat = (n, label, icon, tone, { hot = false, href = '' } = {}) => {
+  const tag = href ? 'a' : 'div';
+  return `<${tag} class="bigstat ${hot ? 'hot' : ''}"${href ? ` href="${esc(href)}"` : ''}>${badge(icon, hot ? 'white' : tone)}<span class="bs-txt"><b>${n}</b><span>${label}</span></span>${href ? ic('chevron-right', 'bs-go') : ''}</${tag}>`;
+};
+
 const muni = (msg, img = 'assets/muni.svg') => `<div class="muni"><img src="${img}" alt=""><div class="bubble">${msg}</div></div>`;
 
 /* ---------- toast ---------- */

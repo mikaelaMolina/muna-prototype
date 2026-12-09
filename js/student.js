@@ -66,12 +66,16 @@ addRoute('student', {
     <div class="pagehead"><div><p class="eyebrow">Student</p><h1>Hi, ${esc(me.name.split(' ')[0])}</h1></div>
       <a class="btn ${games.length ? 'coral' : 'ghost'}" href="#/student/play">${ic('gamepad-2')} Join a game</a></div>
     <div class="bigstats">
-      <div class="bigstat ${todo.length ? 'hot' : 'calm'}"><b>${todo.length}</b><span>to do</span></div>
-      <div class="bigstat ${action.length ? '' : 'calm'}" style="${action.length ? 'background:var(--cream)' : ''}"><b>${action.length}</b><span>need reply</span></div>
-      <div class="bigstat" style="background:var(--skybg)"><b>${all.filter(x => x.sub?.status === 'accepted').length}</b><span>done</span></div>
+      ${bigStat(todo.length, 'to do', 'list-checks', 'coral', { hot: todo.length > 0 })}
+      ${bigStat(action.length, 'need your reply', 'message-circle', 'yellow', { hot: action.length > 0 })}
+      ${bigStat(all.filter(x => x.sub?.status === 'accepted').length, 'accepted', 'circle-check', 'green')}
     </div>
-    ${games.length ? `<a class="card navy" href="#/student/game/${games[0].id}" style="display:flex;gap:14px;align-items:center;text-decoration:none">
-      ${badge('gamepad-2', 'yellow', 'lg')}<span class="grow"><b style="font-size:17px">Evidence Game is live</b><br><span class="muted small">${esc(scenarioById(games[0].scenarioId)?.title || '')}</span></span><span class="codechip">${esc(games[0].code)}</span></a>` : ''}
+    ${games.length ? (() => { const sc = scenarioById(games[0].scenarioId); return `<a class="livegame" href="#/student/game/${games[0].id}">
+      <img src="assets/muni.svg" alt="" class="lg-muni">
+      <span class="lg-txt"><span class="lg-live"><i aria-hidden="true"></i>Evidence Game is live</span>
+        <b>${esc(sc?.title || 'New round')}</b>
+        ${sc ? `<span class="lg-claim" lang="${esc(sc.claimLang)}">${esc(sc.claim)}</span>` : ''}</span>
+      <span class="lg-go">Play now ${ic('arrow-right')}</span></a>`; })() : ''}
     ${action.length ? `<h2>Needs your reply</h2><ul class="list" style="margin-bottom:24px">${action.map(row).join('')}</ul>` : ''}
     ${all.length ? `<section data-tour="todo" style="margin-bottom:24px"><h2>To do</h2>
       ${todo.length ? `<ul class="list">${todo.map(row).join('')}</ul>` : `<div class="empty small">${badge('party-popper', 'green', 'big')}You’re all caught up.</div>`}</section>
